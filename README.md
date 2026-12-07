@@ -4,6 +4,8 @@ I'm a self-taught software developer, and I like building complete things: web a
 
 **Open to software roles, freelance work and collaborations.**
 
+[![Get in touch](https://img.shields.io/badge/Get_in_touch-c96442?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ennyw/Ennyw/discussions/new?category=general)
+
 <br>
 
 ## Selected work
