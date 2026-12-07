@@ -4,6 +4,7 @@ I'm a self-taught software developer, and I like building complete things: from 
 
 **Open to software roles, freelance work and collaborations.**
 
+[![See my portfolio](https://img.shields.io/badge/See_my_portfolio-1a1918?style=for-the-badge&logo=vercel&logoColor=white)](https://ennyw.vercel.app)
 [![Get in touch](https://img.shields.io/badge/Get_in_touch-c96442?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ennyw/Ennyw/discussions/new?category=general)
 
 <br>
