@@ -1,0 +1,27 @@
+title: "Hello: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for getting in touch. I'll get a notification and reply here.
+
+        **This page is public**, so please don't post phone numbers, home addresses or anything private. If we need to talk privately, I'll suggest a way in my reply.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: What's it about?
+      options:
+        - A job or role
+        - Freelance or contract work
+        - Collaborating on a project
+        - A question about one of my projects
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Your message
+      description: What you have in mind, and any links that help (a job post, your project, your company's site).
+    validations:
+      required: true
