@@ -13,6 +13,24 @@
   <a href="https://github.com/Ennyw/Ennyw/discussions/new?category=general"><img src="https://img.shields.io/badge/GitHub_Discussions-1a1918?style=for-the-badge&logo=github&logoColor=white" alt="Start a GitHub discussion"></a>
 </p>
 
+## By the numbers
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=1">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=1">
+    <img alt="2026 shipping log. A quiet year, then December happened: 162 commits, 37 pull requests opened, 5 projects shipped since December 3, and 350+ automated tests and checks; 217 of 218 GitHub contributions landed in December." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=1" width="860">
+  </picture>
+</p>
+
+## What it's for
+
+- **Give a coding agent real Compact feedback.** [`compact-lab-mcp`](https://github.com/Ennyw/compact-lab-mcp) is an MCP server and CLI for compiler diagnostics, circuit cost numbers, artifact checks, cost gates and devnet readiness. On npm and in the official MCP Registry.
+- **Stop an Aiken PR from quietly costing more.** [`aiken-budget-diff`](https://github.com/marketplace/actions/aiken-budget-diff) comments each test's memory and CPU delta on the PR and fails the build when costs grow past your threshold.
+- **Keep a kitchen's food-safety day working offline.** [`KC`](https://ennyw.github.io/kc-kitchen-check/?demo) handles temperatures, deliveries, HACCP, allergens and inspector packs in a browser or a self-updating Windows app.
+- **Answer reviews without auto-sending the risky ones.** [`Maitre`](https://github.com/Ennyw/maitre) drafts replies in a venue's voice; illness, legal and other sensitive reviews wait for a person.
+- **Lock bounty rewards before work starts.** [`Gigsy`](https://gigsy-demo.vercel.app) is a Cardano bounty board with an Aiken Plutus V3 escrow. Preprod demo, not yet externally audited.
+
 ## Open source
 
 <table>
@@ -113,16 +131,6 @@ Teams post paid tasks and rewards lock in an on-chain escrow before anyone start
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-1a1918?style=flat-square&logo=githubactions&logoColor=white)
 
 <p align="center"><sub><b>How I work:</b> see it through from first sketch to shipped release. Test what users touch. Leave people in control of anything risky.</sub></p>
-
-## Contributions
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake-dark.svg?v=1">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg?v=1">
-    <img alt="Snake eating my GitHub contribution graph" src="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg?v=1" width="680">
-  </picture>
-</p>
 
 ## Let's talk
 
