@@ -18,9 +18,9 @@
 <!-- impact-card:start -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=eba2f9d96e">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=eba2f9d96e">
-    <img alt="Open-source shipping log updated DEC 2026. Built to be useful. Tested to be trusted. In the last 12 months: 164 commits, 37 pull requests opened, 5 projects shipped, and 397 automated tests and checks across those projects. Tests and checks by project (397 total): Maitre 214, compact-lab-mcp 67, Gigsy 42, aiken-budget-diff 39, KC 35 (unit, contract, emulator and browser checks)." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=eba2f9d96e" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=7d68112795">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=7d68112795">
+    <img alt="Open-source shipping log updated DEC 2026. Built to be useful. Tested to be trusted. In the last 12 months: 165 commits, 37 pull requests opened, 5 projects shipped, and 397 automated tests and checks across those projects. Tests and checks by project (397 total): Maitre 214, compact-lab-mcp 67, Gigsy 42, aiken-budget-diff 39, KC 35 (unit, contract, emulator and browser checks)." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=7d68112795" width="860">
   </picture>
 </p>
 <!-- impact-card:end -->
