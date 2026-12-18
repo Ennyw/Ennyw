@@ -114,6 +114,16 @@ Teams post paid tasks and rewards lock in an on-chain escrow before anyone start
 
 <p align="center"><sub><b>How I work:</b> see it through from first sketch to shipped release. Test what users touch. Leave people in control of anything risky.</sub></p>
 
+## Contributions
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg">
+    <img alt="Snake eating my GitHub contribution graph" src="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg" width="680">
+  </picture>
+</p>
+
 ## Let's talk
 
 <p align="center">
