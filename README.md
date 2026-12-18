@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-dark.svg?v=2">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=2">
-    <img alt="Hi, I'm Elliot. Self-taught software developer. I like seeing ideas all the way through — from first sketch to something people can use." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=2" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-dark.svg?v=3">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=3">
+    <img alt="Hi, I'm Elliot. Self-taught software developer. I like seeing ideas all the way through — from first sketch to something people can use." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=3" width="860">
   </picture>
 </p>
 
