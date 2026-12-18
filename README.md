@@ -80,7 +80,7 @@
 <h3><a href="https://github.com/Ennyw/kc-kitchen-check">KC</a> <sub>· offline-first web app + Windows app</sub></h3>
 Food-safety records that follow a kitchen's day: temperatures, deliveries, checks, allergens and inspector packs.
 <br><br>
-<sub>Hash-chained records, Web Bluetooth, a PWA that works offline, verified auto-updates and 20 real-browser tests in CI.</sub>
+<sub>Hash-chained records, Web Bluetooth, a PWA that works offline, verified auto-updates and 35 real-browser tests in CI.</sub>
 <br><br>
 <a href="https://ennyw.github.io/kc-kitchen-check/?demo">Live demo</a> · <a href="https://github.com/Ennyw/kc-kitchen-check/blob/main/docs/kc-tour.mp4">1-minute tour</a> · <a href="https://github.com/Ennyw/kc-kitchen-check">Source</a>
 </td>
