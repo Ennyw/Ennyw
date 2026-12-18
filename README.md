@@ -1,4 +1,4 @@
-### Hi, I'm Elliot
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1200&color=C96442&vCenter=true&width=700&lines=Hi%2C+I%27m+Elliot+%F0%9F%91%8B;I+build+complete+things.;From+sketch+to+installer+to+auto-updates.;Mostly+TypeScript%2C+React%2C+Python+%26+Node." alt="Hi, I'm Elliot. I build complete things.">
 
 I'm a self-taught software developer, and I like building complete things: from the first sketch to the installer, the auto-updates and the tests. Mostly TypeScript and React, Python and Node, and I pick up whatever a project needs.
 
@@ -23,13 +23,15 @@ An offline-first web app and Windows app for food-safety records.
 <a href="https://ennyw.github.io/kc-kitchen-check/?demo">Live demo</a> · <a href="https://github.com/Ennyw/kc-kitchen-check/blob/main/docs/kc-tour.mp4">1-minute tour</a>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Ennyw/maitre"><img src="https://raw.githubusercontent.com/Ennyw/maitre/main/docs/img/dashboard.png" alt="Maitre app"></a>
+<a href="https://github.com/Ennyw/maitre/blob/main/docs/Maitre-video.mp4"><img src="https://raw.githubusercontent.com/Ennyw/maitre/main/docs/img/video-preview.gif" alt="Maitre promo video: happy reviews get answered, sensitive ones are held for a person, a reply is drafted in your own voice, then a tour of the inbox, Insights, Regulars and Shadow check" width="100%"></a>
 <h3><a href="https://github.com/Ennyw/maitre">Maitre</a></h3>
 An AI assistant that drafts replies to Google reviews and holds anything risky for a person.
 <br><br>
+<sub><b>Watch (40s, with sound):</b> happy reviews answered, sensitive ones held for a person, and a quick tour of the app. Made-up reviews only.</sub>
+<br><br>
 <sub><b>Shows:</b> LLM integration with any provider, safety rules and human-in-the-loop review, a Flask app packaged as a Windows installer, email, Telegram and Slack alerts, and automated tests.</sub>
 <br><br>
-<a href="https://github.com/Ennyw/maitre/releases/latest">Download for Windows</a>
+<a href="https://github.com/Ennyw/maitre/blob/main/docs/Maitre-video.mp4">Watch the promo video</a> · <a href="https://github.com/Ennyw/maitre/releases/latest">Download for Windows</a>
 </td>
 </tr>
 </table>
