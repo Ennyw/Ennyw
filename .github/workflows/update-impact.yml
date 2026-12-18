@@ -1,0 +1,49 @@
+name: Update impact card
+
+on:
+  schedule:
+    # Every 6 hours, off the top of the hour.
+    - cron: '17 */6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - scripts/build-impact.mjs
+      - .github/workflows/update-impact.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-impact
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Reads live commit/PR counts from GitHub and recounts tests from each repo's source.
+      # Also refreshes the month label, which gives the repo at least one commit a month
+      # so GitHub does not disable this scheduled workflow after 60 days of inactivity.
+      - name: Rebuild the card
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/build-impact.mjs
+
+      - name: Commit changes
+        run: |
+          if git diff --quiet -- assets/impact-light.svg assets/impact-dark.svg README.md; then
+            echo "Impact card is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/impact-light.svg assets/impact-dark.svg README.md
+          git commit -m "chore: refresh impact card"
+          git push

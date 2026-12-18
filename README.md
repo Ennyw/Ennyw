@@ -15,13 +15,15 @@
 
 ## By the numbers
 
+<!-- impact-card:start -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=1">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=1">
-    <img alt="2026 shipping log. A quiet year, then December happened: 162 commits, 37 pull requests opened, 5 projects shipped since December 3, and 350+ automated tests and checks; 217 of 218 GitHub contributions landed in December." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=1" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=bfe33f862d">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=bfe33f862d">
+    <img alt="Open-source shipping log updated DEC 2026. Built to be useful. Tested to be trusted. In the last 12 months: 163 commits, 37 pull requests opened, 5 projects shipped, and 397 automated tests and checks across those projects. Tests and checks by project (397 total): Maitre 214, compact-lab-mcp 67, Gigsy 42, aiken-budget-diff 39, KC 35 (unit, contract, emulator and browser checks)." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=bfe33f862d" width="860">
   </picture>
 </p>
+<!-- impact-card:end -->
 
 ## What it's for
 
