@@ -118,9 +118,9 @@ Teams post paid tasks and rewards lock in an on-chain escrow before anyone start
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg">
-    <img alt="Snake eating my GitHub contribution graph" src="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg" width="680">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake-dark.svg?v=1">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg?v=1">
+    <img alt="Snake eating my GitHub contribution graph" src="https://raw.githubusercontent.com/Ennyw/Ennyw/output/snake.svg?v=1" width="680">
   </picture>
 </p>
 
