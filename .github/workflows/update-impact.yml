@@ -47,3 +47,26 @@ jobs:
           git add assets/impact-light.svg assets/impact-dark.svg README.md
           git commit -m "chore: refresh impact card"
           git push
+
+      # raw.githubusercontent.com can lag a little behind a push. Wait until both new images are
+      # being served at the URLs in the README so visitors do not get a stale cached copy.
+      - name: Verify the README images are live
+        run: |
+          VERSION=$(grep -o 'impact-light\.svg?v=[a-f0-9]*' README.md | head -n 1 | cut -d= -f2)
+          BASE="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets"
+          for attempt in $(seq 1 24); do
+            LIGHT_OK=0
+            DARK_OK=0
+            if curl -fsS "$BASE/impact-light.svg?v=$VERSION&w=$attempt" -o /tmp/live-light.svg && cmp -s /tmp/live-light.svg assets/impact-light.svg; then
+              LIGHT_OK=1
+            fi
+            if curl -fsS "$BASE/impact-dark.svg?v=$VERSION&w=$attempt" -o /tmp/live-dark.svg && cmp -s /tmp/live-dark.svg assets/impact-dark.svg; then
+              DARK_OK=1
+            fi
+            if [ "$LIGHT_OK" = 1 ] && [ "$DARK_OK" = 1 ]; then
+              echo "Both images are live at v=$VERSION."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Warning: raw CDN still serving a previous image after 2 minutes; it should catch up shortly."

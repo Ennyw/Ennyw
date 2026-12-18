@@ -19,6 +19,9 @@ const ASSETS = join(ROOT, 'assets');
 const README = join(ROOT, 'README.md');
 const USER = 'Ennyw';
 
+// Bump this to force fresh image URLs in the README (GitHub's raw CDN and browsers cache SVGs for ~5 minutes).
+const ASSET_REV = 2;
+
 const TOKEN = process.env.IMPACT_GH_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 if (!TOKEN) {
   console.error('Set GITHUB_TOKEN (in Actions) or GH_TOKEN (locally) so the script can read GitHub metrics.');
@@ -475,7 +478,7 @@ ${END_MARK}`;
 const stats = await collectStats();
 const lightSvg = buildSvg(stats, 'light');
 const darkSvg = buildSvg(stats, 'dark');
-const hash = createHash('sha256').update(lightSvg).update(darkSvg).digest('hex').slice(0, 10);
+const hash = createHash('sha256').update(`rev-${ASSET_REV}\n`).update(lightSvg).update(darkSvg).digest('hex').slice(0, 10);
 
 mkdirSync(ASSETS, { recursive: true });
 writeFileSync(join(ASSETS, 'impact-light.svg'), lightSvg, 'utf8');
