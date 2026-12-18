@@ -1,9 +1,13 @@
-<div align="center">
-  <a href="https://github.com/Ennyw"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1200&color=C96442&center=true&vCenter=true&width=640&lines=Hi%2C+I%27m+Elliot;Self-taught+software+developer.;I+like+seeing+ideas+all+the+way+through.;TypeScript+%C2%B7+React+%C2%B7+Python+%C2%B7+Aiken" alt="Hi, I'm Elliot, a self-taught software developer."></a>
-</div>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-dark.svg?v=1">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=1">
+    <img alt="Hi, I'm Elliot. Self-taught software developer. I like seeing ideas all the way through — from first sketch to something people can use." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=1" width="860">
+  </picture>
+</p>
 
 <p align="center">
-  Self-taught software developer. Mostly <b>TypeScript</b>, <b>React</b>, <b>Python</b> and <b>Node</b>; lately <b>Aiken</b> smart contracts on Cardano and developer tooling for <b>Midnight</b>.<br>
+  Mostly <b>TypeScript</b>, <b>React</b>, <b>Python</b> and <b>Node</b>; lately <b>Aiken</b> smart contracts on Cardano and developer tooling for <b>Midnight</b>.<br>
   <b>Open to software roles, freelance work and collaborations.</b>
 </p>
 
@@ -28,7 +32,17 @@
 ## What it's for
 
 - **Give a coding agent real Compact feedback.** [`compact-lab-mcp`](https://github.com/Ennyw/compact-lab-mcp) is an MCP server and CLI for compiler diagnostics, circuit cost numbers, artifact checks, cost gates and devnet readiness. On npm and in the official MCP Registry.
+  ```sh
+  claude mcp add compact-lab -- npx -y compact-lab-mcp   # MCP server
+  npx -y compact-lab-mcp doctor --self-test              # CLI: find compiler + run a probe
+  ```
 - **Stop an Aiken PR from quietly costing more.** [`aiken-budget-diff`](https://github.com/marketplace/actions/aiken-budget-diff) comments each test's memory and CPU delta on the PR and fails the build when costs grow past your threshold.
+  ```yaml
+  # after actions/checkout; the job needs pull-requests: write
+  - uses: Ennyw/aiken-budget-diff@v0.2.0
+    with:
+      fail-threshold: 5
+  ```
 - **Keep a kitchen's food-safety day working offline.** [`KC`](https://ennyw.github.io/kc-kitchen-check/?demo) handles temperatures, deliveries, HACCP, allergens and inspector packs in a browser or a self-updating Windows app.
 - **Answer reviews without auto-sending the risky ones.** [`Maitre`](https://github.com/Ennyw/maitre) drafts replies in a venue's voice; illness, legal and other sensitive reviews wait for a person.
 - **Lock bounty rewards before work starts.** [`Gigsy`](https://gigsy-demo.vercel.app) is a Cardano bounty board with an Aiken Plutus V3 escrow. Preprod demo, not yet externally audited.
@@ -50,6 +64,8 @@
 <p>
   <a href="https://github.com/marketplace/actions/aiken-budget-diff"><img src="https://img.shields.io/badge/Marketplace-aiken--budget--diff%20v0.2.0-3d7a52?style=flat-square&logo=githubactions&logoColor=white" alt="aiken-budget-diff on the GitHub Marketplace"></a>
   <a href="https://github.com/Ennyw/Gigsy"><img src="https://img.shields.io/badge/Gigsy-Cardano%20bounty%20board-0033AD?style=flat-square&logo=cardano&logoColor=white" alt="Gigsy: Cardano bounty board"></a>
+  <a href="https://github.com/Ennyw/aiken-budget-diff/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Ennyw/aiken-budget-diff/ci.yml?branch=main&style=flat-square&label=ci" alt="aiken-budget-diff CI status"></a>
+  <a href="https://github.com/Ennyw/Gigsy/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Ennyw/Gigsy/ci.yml?branch=main&style=flat-square&label=ci" alt="Gigsy CI status"></a>
 </p>
 </td>
 <td width="50%" valign="top">
@@ -64,6 +80,7 @@
 <p>
   <a href="https://www.npmjs.com/package/compact-lab-mcp"><img src="https://img.shields.io/npm/v/compact-lab-mcp?style=flat-square&label=npm&color=c96442" alt="compact-lab-mcp on npm"></a>
   <img src="https://img.shields.io/badge/MCP%20Registry-live-3d7a52?style=flat-square" alt="Listed in the official MCP Registry">
+  <a href="https://github.com/Ennyw/compact-lab-mcp/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Ennyw/compact-lab-mcp/ci.yml?branch=main&style=flat-square&label=ci" alt="compact-lab-mcp CI status"></a>
 </p>
 </td>
 </tr>

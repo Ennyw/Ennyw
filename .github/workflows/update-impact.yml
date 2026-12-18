@@ -57,14 +57,22 @@ jobs:
           for attempt in $(seq 1 24); do
             LIGHT_OK=0
             DARK_OK=0
+            HERO_LIGHT_OK=0
+            HERO_DARK_OK=0
             if curl -fsS "$BASE/impact-light.svg?v=$VERSION&w=$attempt" -o /tmp/live-light.svg && cmp -s /tmp/live-light.svg assets/impact-light.svg; then
               LIGHT_OK=1
             fi
             if curl -fsS "$BASE/impact-dark.svg?v=$VERSION&w=$attempt" -o /tmp/live-dark.svg && cmp -s /tmp/live-dark.svg assets/impact-dark.svg; then
               DARK_OK=1
             fi
-            if [ "$LIGHT_OK" = 1 ] && [ "$DARK_OK" = 1 ]; then
-              echo "Both images are live at v=$VERSION."
+            if curl -fsS "$BASE/hero-light.svg?w=$attempt" -o /tmp/live-hero-light.svg && cmp -s /tmp/live-hero-light.svg assets/hero-light.svg; then
+              HERO_LIGHT_OK=1
+            fi
+            if curl -fsS "$BASE/hero-dark.svg?w=$attempt" -o /tmp/live-hero-dark.svg && cmp -s /tmp/live-hero-dark.svg assets/hero-dark.svg; then
+              HERO_DARK_OK=1
+            fi
+            if [ "$LIGHT_OK" = 1 ] && [ "$DARK_OK" = 1 ] && [ "$HERO_LIGHT_OK" = 1 ] && [ "$HERO_DARK_OK" = 1 ]; then
+              echo "Impact card (v=$VERSION) and hero images are live."
               exit 0
             fi
             sleep 5
