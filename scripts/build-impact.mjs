@@ -35,13 +35,13 @@ const PROJECTS = [
   'Ennyw/Gigsy',
   'Ennyw/compact-lab-mcp',
   'Ennyw/aiken-budget-diff',
-  'Ennyw/mise',
+  'Ennyw/diskmind',
 ];
 
 // How each project declares tests or checks. Each counter returns the number the project's CI would run.
 const TEST_SOURCES = [
   { name: 'Maitre', repo: 'Ennyw/maitre', count: () => countPytest('Ennyw/maitre') },
-  { name: 'Mise', repo: 'Ennyw/mise', count: () => countPytest('Ennyw/mise') },
+  { name: 'DiskMind', repo: 'Ennyw/diskmind', count: () => countPytest('Ennyw/diskmind') },
   { name: 'compact-lab-mcp', repo: 'Ennyw/compact-lab-mcp', count: () => countNodeTest('Ennyw/compact-lab-mcp', /^test\/[^/]+\.test\.mjs$/) },
   { name: 'Gigsy', repo: 'Ennyw/Gigsy', count: countGigsy },
   { name: 'aiken-budget-diff', repo: 'Ennyw/aiken-budget-diff', count: () => countNodeTest('Ennyw/aiken-budget-diff', /^test\/[^/]+\.test\.mjs$/) },

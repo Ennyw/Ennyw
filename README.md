@@ -24,14 +24,14 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=3090782007">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=3090782007">
-    <img alt="Open-source shipping log updated DEC 2026. Built to be useful. Tested to be trusted. In the last 12 months: 189 commits, 37 pull requests opened, 6 projects shipped, and 453 automated tests and checks across those projects. Tests and checks by project (453 total): Maitre 214, compact-lab-mcp 67, Mise 56, Gigsy 42, aiken-budget-diff 39, KC 35 (unit, contract, emulator and browser checks)." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=3090782007" width="860">
+    <img alt="Open-source shipping log updated DEC 2026. Built to be useful. Tested to be trusted. In the last 12 months: 189 commits, 37 pull requests opened, 6 projects shipped, and 453 automated tests and checks across those projects. Tests and checks by project (453 total): Maitre 214, compact-lab-mcp 67, DiskMind 56, Gigsy 42, aiken-budget-diff 39, KC 35 (unit, contract, emulator and browser checks)." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=3090782007" width="860">
   </picture>
 </p>
 <!-- impact-card:end -->
 
 ## What it's for
 
-- **Let on-device AI tidy your files.** [`Mise`](https://github.com/Ennyw/mise) watches Downloads and Desktop, looks inside each file with CLIP and MiniLM running on your own PC, and puts it where it belongs. It learns from your corrections, never deletes anything, and can undo every move. [Download for Windows](https://github.com/Ennyw/mise/releases/latest/download/Mise-Setup.exe).
+- **Let on-device AI find and tidy your files.** [`DiskMind`](https://github.com/Ennyw/diskmind) is an offline AI file organizer and disk cleaner for Windows. Find any file by describing it, tidy folders by what's inside each file, and see what's filling your disk, with CLIP and MiniLM running on your own PC. Tidying never deletes anything, and every move can be undone. [Download for Windows](https://github.com/Ennyw/diskmind/releases/latest/download/DiskMind-Setup.exe).
 - **Give a coding agent real Compact feedback.** [`compact-lab-mcp`](https://github.com/Ennyw/compact-lab-mcp) is an MCP server and CLI for compiler diagnostics, circuit cost numbers, artifact checks, cost gates and devnet readiness. On npm and in the official MCP Registry.
   ```sh
   claude mcp add compact-lab -- npx -y compact-lab-mcp   # MCP server
@@ -94,17 +94,17 @@
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Ennyw/mise/blob/main/docs/Mise-launch.mp4"><img src="https://raw.githubusercontent.com/Ennyw/mise/main/docs/launch-preview.gif" alt="From the Mise launch film: a pile of 244 files streams into seven drawers while a counter of loose files drops to two" width="100%"></a>
+<a href="https://github.com/Ennyw/diskmind/blob/main/docs/DiskMind-launch.mp4"><img src="https://raw.githubusercontent.com/Ennyw/diskmind/main/docs/launch-preview.gif" alt="From the DiskMind launch film: a pile of 244 files streams into seven drawers while a counter of loose files drops to two" width="100%"></a>
 <br>
 <sub>244 files put away in seconds. Every file name in the film is made up.</sub>
 </td>
 <td width="50%" valign="top">
-<h3><a href="https://github.com/Ennyw/mise">Mise</a> <sub>· on-device AI desktop app</sub></h3>
-An AI that tidies Downloads and Desktop on your own PC. It reads what's inside each file, sorts it, gives it a sensible name and learns from every correction.
+<h3><a href="https://github.com/Ennyw/diskmind">DiskMind</a> <sub>· offline AI file organizer and disk cleaner</sub></h3>
+Find any file by describing it, tidy messy folders by what's inside each file, and free up space, all on your own PC. It names files sensibly and learns from every correction.
 <br><br>
 <sub>CLIP and MiniLM on ONNX Runtime with no cloud and no GPU, few-shot learning from corrections, crash-safe undo, and a Windows installer that every release installs, tests and uninstalls in CI.</sub>
 <br><br>
-<a href="https://github.com/Ennyw/mise/blob/main/docs/Mise-launch.mp4">Watch (48s, sound)</a> · <a href="https://github.com/Ennyw/mise/releases/latest">Download for Windows</a> · <a href="https://github.com/Ennyw/mise">Source</a>
+<a href="https://github.com/Ennyw/diskmind/blob/main/docs/DiskMind-launch.mp4">Watch (48s, sound)</a> · <a href="https://github.com/Ennyw/diskmind/releases/latest">Download for Windows</a> · <a href="https://github.com/Ennyw/diskmind">Source</a>
 </td>
 </tr>
 </table>
