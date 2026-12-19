@@ -35,11 +35,13 @@ const PROJECTS = [
   'Ennyw/Gigsy',
   'Ennyw/compact-lab-mcp',
   'Ennyw/aiken-budget-diff',
+  'Ennyw/mise',
 ];
 
 // How each project declares tests or checks. Each counter returns the number the project's CI would run.
 const TEST_SOURCES = [
-  { name: 'Maitre', repo: 'Ennyw/maitre', count: countMaitre },
+  { name: 'Maitre', repo: 'Ennyw/maitre', count: () => countPytest('Ennyw/maitre') },
+  { name: 'Mise', repo: 'Ennyw/mise', count: () => countPytest('Ennyw/mise') },
   { name: 'compact-lab-mcp', repo: 'Ennyw/compact-lab-mcp', count: () => countNodeTest('Ennyw/compact-lab-mcp', /^test\/[^/]+\.test\.mjs$/) },
   { name: 'Gigsy', repo: 'Ennyw/Gigsy', count: countGigsy },
   { name: 'aiken-budget-diff', repo: 'Ennyw/aiken-budget-diff', count: () => countNodeTest('Ennyw/aiken-budget-diff', /^test\/[^/]+\.test\.mjs$/) },
@@ -124,8 +126,8 @@ async function rawFile(repo, ref, path) {
 
 // ---- test counters ---------------------------------------------------------
 
-async function countMaitre() {
-  const repo = 'Ennyw/maitre';
+// Counts `def test_` in tests/test_*.py, for Python repos run with unittest or pytest.
+async function countPytest(repo) {
   const { branch, files } = await repoTree(repo);
   const testFiles = files.filter((path) => /^tests\/test_[^/]+\.py$/.test(path));
   let total = 0;
@@ -222,7 +224,7 @@ async function collectStats() {
     kicker: `OPEN SOURCE \u00b7 ${label}`,
     pill: `${PROJECTS.length} PROJECT${PROJECTS.length === 1 ? '' : 'S'}`,
     title: 'Built to be useful. Tested to be trusted.',
-    subtitle: 'Tools for Cardano, Midnight, kitchens and reviews \u2014 and the numbers behind them.',
+    subtitle: 'Tools for Cardano, Midnight, kitchens, reviews and files \u2014 and the numbers behind them.',
     counters: [
       { value: String(contributions.commits), label: 'commits', note: 'last 12 months' },
       { value: String(contributions.pullRequests), label: 'pull requests', note: 'opened last 12 months' },
@@ -333,7 +335,7 @@ function chartPanel(stats, theme) {
   const barX = 650;
   const barW = 146;
   const firstRow = 163;
-  const rowGap = 27;
+  const rowGap = rows.length > 5 ? 22 : 27;   // tighter rows once there are more projects, so the note still fits
   let out = '';
 
   out += text(`TESTS & CHECKS \u00b7 ${total}`, left, 134, {
@@ -369,10 +371,10 @@ function chartPanel(stats, theme) {
     });
   });
 
-  const lastRow = firstRow + (Math.min(rows.length, 5) - 1) * rowGap;
+  const lastRow = firstRow + (rows.length - 1) * rowGap;
   const dividerY = lastRow + 20;
   out += `<line x1="${left}" y1="${dividerY}" x2="${right}" y2="${dividerY}" stroke="${theme.line}" stroke-width="1" opacity="0.85"/>`;
-  out += text('Unit, contract, emulator and browser checks.', left, dividerY + 20, {
+  out += text('Unit, contract, emulator, browser and safety checks.', left, dividerY + 20, {
     size: 11,
     weight: 500,
     fill: theme.muted,

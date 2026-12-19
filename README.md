@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Mostly <b>TypeScript</b>, <b>React</b>, <b>Python</b> and <b>Node</b>; lately <b>Aiken</b> smart contracts on Cardano and developer tooling for <b>Midnight</b>.<br>
+  Mostly <b>TypeScript</b>, <b>React</b>, <b>Python</b> and <b>Node</b>; lately <b>on-device AI</b>, <b>Aiken</b> smart contracts on Cardano and developer tooling for <b>Midnight</b>.<br>
   <b>Open to software roles, freelance work and collaborations.</b>
 </p>
 
@@ -22,15 +22,16 @@
 <!-- impact-card:start -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=f0e97a19e8">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=f0e97a19e8">
-    <img alt="Open-source shipping log updated DEC 2026. Built to be useful. Tested to be trusted. In the last 12 months: 169 commits, 37 pull requests opened, 5 projects shipped, and 397 automated tests and checks across those projects. Tests and checks by project (397 total): Maitre 214, compact-lab-mcp 67, Gigsy 42, aiken-budget-diff 39, KC 35 (unit, contract, emulator and browser checks)." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=f0e97a19e8" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=43d2aa20fa">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=43d2aa20fa">
+    <img alt="Open-source shipping log updated DEC 2026. Built to be useful. Tested to be trusted. In the last 12 months: 184 commits, 37 pull requests opened, 6 projects shipped, and 433 automated tests and checks across those projects. Tests and checks by project (433 total): Maitre 214, compact-lab-mcp 67, Gigsy 42, aiken-budget-diff 39, Mise 36, KC 35 (unit, contract, emulator and browser checks)." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=43d2aa20fa" width="860">
   </picture>
 </p>
 <!-- impact-card:end -->
 
 ## What it's for
 
+- **Let on-device AI tidy your files.** [`Mise`](https://github.com/Ennyw/mise) watches Downloads and Desktop, looks inside each file with CLIP and MiniLM running on your own PC, and puts it where it belongs. It learns from your corrections, never deletes anything, and can undo every move. [Download for Windows](https://github.com/Ennyw/mise/releases/latest/download/Mise-Setup.exe).
 - **Give a coding agent real Compact feedback.** [`compact-lab-mcp`](https://github.com/Ennyw/compact-lab-mcp) is an MCP server and CLI for compiler diagnostics, circuit cost numbers, artifact checks, cost gates and devnet readiness. On npm and in the official MCP Registry.
   ```sh
   claude mcp add compact-lab -- npx -y compact-lab-mcp   # MCP server
@@ -93,6 +94,24 @@
 <table>
 <tr>
 <td width="50%" valign="top">
+<a href="https://github.com/Ennyw/mise/blob/main/docs/Mise-launch.mp4"><img src="https://raw.githubusercontent.com/Ennyw/mise/main/docs/launch-preview.gif" alt="From the Mise launch film: a pile of 244 files streams into seven drawers while a counter of loose files drops to two" width="100%"></a>
+<br>
+<sub>244 files put away in seconds. Every file name in the film is made up.</sub>
+</td>
+<td width="50%" valign="top">
+<h3><a href="https://github.com/Ennyw/mise">Mise</a> <sub>· on-device AI desktop app</sub></h3>
+An AI that tidies Downloads and Desktop on your own PC. It reads what's inside each file, sorts it, gives it a sensible name and learns from every correction.
+<br><br>
+<sub>CLIP and MiniLM on ONNX Runtime with no cloud and no GPU, few-shot learning from corrections, crash-safe undo, and a Windows installer that every release installs, tests and uninstalls in CI.</sub>
+<br><br>
+<a href="https://github.com/Ennyw/mise/blob/main/docs/Mise-launch.mp4">Watch (48s, sound)</a> · <a href="https://github.com/Ennyw/mise/releases/latest">Download for Windows</a> · <a href="https://github.com/Ennyw/mise">Source</a>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
 <a href="https://github.com/Ennyw/kc-kitchen-check"><img src="https://raw.githubusercontent.com/Ennyw/kc-kitchen-check/main/docs/today.png" alt="KC app"></a>
 <h3><a href="https://github.com/Ennyw/kc-kitchen-check">KC</a> <sub>· offline-first web app + Windows app</sub></h3>
 Food-safety records that follow a kitchen's day: temperatures, deliveries, checks, allergens and inspector packs.
@@ -147,6 +166,7 @@ Teams post paid tasks and rewards lock in an on-chain escrow before anyone start
 ![Cardano](https://img.shields.io/badge/Cardano-1a1918?style=flat-square&logo=cardano&logoColor=white)
 ![Midnight Compact](https://img.shields.io/badge/Midnight_Compact-1a1918?style=flat-square&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-1a1918?style=flat-square&logoColor=white)
+![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-1a1918?style=flat-square&logo=onnx&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-1a1918?style=flat-square&logo=githubactions&logoColor=white)
 
 <p align="center"><sub><b>How I work:</b> see it through from first sketch to shipped release. Test what users touch. Leave people in control of anything risky.</sub></p>
