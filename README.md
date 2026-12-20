@@ -47,6 +47,7 @@
 - **Keep a kitchen's food-safety day working offline.** [`KC`](https://ennyw.github.io/kc-kitchen-check/?demo) handles temperatures, deliveries, HACCP, allergens and inspector packs in a browser or a self-updating Windows app.
 - **Answer reviews without auto-sending the risky ones.** [`Maitre`](https://github.com/Ennyw/maitre) drafts replies in a venue's voice; illness, legal and other sensitive reviews wait for a person.
 - **Lock bounty rewards before work starts.** [`Gigsy`](https://gigsy-demo.vercel.app) is a Cardano bounty board with an Aiken Plutus V3 escrow. Preprod demo, not yet externally audited.
+- **Run an AI inside the blockchain itself.** [`LovelaceLM`](https://github.com/Ennyw/lovelacelm) is a tiny language model whose weights and inference both run in Aiken smart contracts: every word it writes is one Cardano transaction the network checks. It writes badly, and that's not the point. [Watch the 47-second film](https://github.com/Ennyw/lovelacelm/blob/main/media/launch-film.mp4).
 
 ## Open source
 
@@ -59,6 +60,8 @@
   Fixes <code>aiken fmt</code> dropping the braces around <code>fail</code>, <code>todo</code> and <code>trace</code> in binary expressions. Snapshot test included.</li>
   <li><b><a href="https://github.com/marketplace/actions/aiken-budget-diff">aiken-budget-diff</a></b> · v0.2.0 on the Marketplace<br>
   GitHub Action that comments each Aiken test's memory and CPU delta on a PR, and fails builds on regressions. Suggested for <a href="https://github.com/aiken-lang/awesome-aiken/pull/25">awesome-aiken</a>.</li>
+  <li><b><a href="https://github.com/Ennyw/lovelacelm">LovelaceLM</a></b> · on-chain inference<br>
+  A ~30k-parameter transformer whose full forward pass runs in two Plutus V3 contracts, one token per transaction at ~85% of a mainnet transaction's compute. 66 generation transactions on Preprod, with CI checking the deployed script hashes.</li>
   <li><b><a href="https://github.com/Ennyw/Gigsy">Gigsy</a></b> · Plutus V3 escrow<br>
   Cardano bounty board where rewards lock on-chain before work starts. 14 contract tests and 28 emulator checks; preprod demo, not yet audited.</li>
 </ul>
