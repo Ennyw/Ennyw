@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-dark.svg?v=3">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=3">
-    <img alt="Hi, I'm Elliot. Self-taught software developer. I like seeing ideas all the way through — from first sketch to something people can use." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=3" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/shorter-readme/assets/hero-dark.svg?v=4">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/shorter-readme/assets/hero-light.svg?v=4">
+    <img alt="Elliot, spelled in dots that turn into a floppy disk for DiskMind, a fridge for KC, a bell for Maitre, a padlock for Gigsy, a flask for Compact Lab and a chain of blocks for LovelaceLM." src="https://raw.githubusercontent.com/Ennyw/Ennyw/shorter-readme/assets/hero-light.svg?v=4" width="860">
   </picture>
 </p>
 
 <p align="center">
-  <b>TypeScript</b>, <b>React</b>, <b>Python</b> and <b>Node</b>, plus <b>on-device AI</b> and tools for <b>Cardano</b> and <b>Midnight</b> developers.<br>
-  Open to software roles, freelance work and collaborations.
+  Self-taught developer in South Wales. TypeScript, React, Python, Node and on-device AI.<br>
+  <b>Open to software roles, freelance work and collaborations.</b>
 </p>
 
 <p align="center">
@@ -16,17 +16,14 @@
   <a href="https://ennyw.vercel.app/#contact"><img src="https://img.shields.io/badge/Email_me-c96442?style=for-the-badge&logo=gmail&logoColor=white" alt="Email me through my portfolio contact form"></a>
 </p>
 
-## Things I've built
-
-| Project | What it does |
+| Project | Try it |
 |---|---|
-| **[DiskMind](https://github.com/Ennyw/diskmind)** | Finds any file from a description and tidies messy folders, with AI that runs on your own PC. [Download](https://github.com/Ennyw/diskmind/releases/latest) · [Film](https://cdn.jsdelivr.net/gh/Ennyw/diskmind@main/docs/DiskMind-launch.mp4) |
-| **[KC](https://github.com/Ennyw/kc-kitchen-check)** | Food-safety records for kitchens. Works with no signal. [Live demo](https://ennyw.github.io/kc-kitchen-check/?demo) |
-| **[Maitre](https://github.com/Ennyw/maitre)** | Drafts replies to Google reviews and holds the risky ones for a person. [Download](https://github.com/Ennyw/maitre/releases/latest) |
-| **[Gigsy](https://github.com/Ennyw/Gigsy)** | Cardano bounty board that locks the reward before work starts. Testnet demo, not yet audited. [Live demo](https://gigsy-demo.vercel.app) |
-| **[LovelaceLM](https://github.com/Ennyw/lovelacelm)** | A tiny language model that runs inside Cardano smart contracts, one word per transaction. |
-| **[Compact Lab](https://github.com/Ennyw/compact-lab-mcp)** | Gives AI coding agents real compiler feedback on Midnight contracts. [npm](https://www.npmjs.com/package/compact-lab-mcp) |
-| **[aiken-budget-diff](https://github.com/Ennyw/aiken-budget-diff)** | GitHub Action that flags pull requests that make a Cardano contract cost more. [Marketplace](https://github.com/marketplace/actions/aiken-budget-diff) |
+| **[DiskMind](https://github.com/Ennyw/diskmind)** finds and tidies files with AI that stays on your PC | [Download](https://github.com/Ennyw/diskmind/releases/latest) · [Film](https://cdn.jsdelivr.net/gh/Ennyw/diskmind@main/docs/DiskMind-launch.mp4) |
+| **[KC](https://github.com/Ennyw/kc-kitchen-check)** keeps a kitchen's food-safety records, even offline | [Live demo](https://ennyw.github.io/kc-kitchen-check/?demo) |
+| **[Maitre](https://github.com/Ennyw/maitre)** drafts review replies and holds the risky ones for a person | [Download](https://github.com/Ennyw/maitre/releases/latest) |
+| **[Gigsy](https://github.com/Ennyw/Gigsy)** is a Cardano bounty board with rewards locked up front (testnet, not yet audited) | [Live demo](https://gigsy-demo.vercel.app) |
+| **[Compact Lab](https://github.com/Ennyw/compact-lab-mcp)** gives AI agents real compiler feedback on Midnight contracts | [npm](https://www.npmjs.com/package/compact-lab-mcp) |
+| **[LovelaceLM](https://github.com/Ennyw/lovelacelm)** is a tiny language model running inside Cardano smart contracts | [Code](https://github.com/Ennyw/lovelacelm) |
 
 <!-- impact-card:start -->
 <p align="center">
