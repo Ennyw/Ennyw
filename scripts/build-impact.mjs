@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// Rebuilds the animated "By the numbers" card in the profile README from live GitHub data.
+// Draws the rooftops card in the profile README from live GitHub data: one building per day for the last
+// 28 days, as tall as that day was busy. The {e} avatar hops along them, switching the lights on and
+// collecting a star wherever something was released.
 //
-// Counted automatically on every run:
-//   - commits and pull requests opened in the last 12 months (GitHub contributionsCollection of @Ennyw)
-//   - tests and checks in each project, read from the repo's source on GitHub
-//   - the month in the header and a content hash for cache-busting the README image URLs
+// Read on every run:
+//   - contributions per day and pull requests opened in the last 12 months (GitHub contributionsCollection of @Ennyw)
+//   - releases of each project
+//   - tests and checks in each project, counted from the repo's source
 //
 // Update PROJECTS or a test counter below if a project is renamed or changes how it declares tests.
 // Run locally with:  GH_TOKEN=$(gh auth token) node scripts/build-impact.mjs
+// Or redraw from saved numbers, with no token:  IMPACT_DATA=numbers.json node scripts/build-impact.mjs
 // The GitHub Action in .github/workflows/update-impact.yml runs this every 6 hours and commits changes.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,22 +23,23 @@ const README = join(ROOT, 'README.md');
 const USER = 'Ennyw';
 
 // Bump this to force fresh image URLs in the README (GitHub's raw CDN and browsers cache SVGs for ~5 minutes).
-const ASSET_REV = 2;
+const ASSET_REV = 3;
 
 const TOKEN = process.env.IMPACT_GH_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-if (!TOKEN) {
+if (!TOKEN && !process.env.IMPACT_DATA) {
   console.error('Set GITHUB_TOKEN (in Actions) or GH_TOKEN (locally) so the script can read GitHub metrics.');
   process.exit(1);
 }
 
-// The open-source projects counted as "shipped". Add a repo here when you ship another one.
+// The projects whose releases earn a star, with their colours from the centrepiece: [light, dark].
 const PROJECTS = [
-  'Ennyw/kc-kitchen-check',
-  'Ennyw/maitre',
-  'Ennyw/Gigsy',
-  'Ennyw/compact-lab-mcp',
-  'Ennyw/aiken-budget-diff',
-  'Ennyw/diskmind',
+  { repo: 'Ennyw/diskmind', name: 'DiskMind', colour: ['#2563d9', '#6ea8ff'] },
+  { repo: 'Ennyw/kc-kitchen-check', name: 'KC', colour: ['#0d8f7c', '#3fd0b8'] },
+  { repo: 'Ennyw/maitre', name: 'Maitre', colour: ['#b57a08', '#f5bd45'] },
+  { repo: 'Ennyw/Gigsy', name: 'Gigsy', colour: ['#1f8a4c', '#56d68a'] },
+  { repo: 'Ennyw/compact-lab-mcp', name: 'Compact Lab', colour: ['#7340d6', '#b08cff'] },
+  { repo: 'Ennyw/aiken-budget-diff', name: 'aiken-budget-diff', colour: ['#c2417c', '#f58ab8'] },
+  { repo: 'Ennyw/lovelacelm', name: 'LovelaceLM', colour: ['#1d4ed8', '#7c9dff'] },
 ];
 
 // How each project declares tests or checks. Each counter returns the number the project's CI would run.
@@ -48,41 +52,23 @@ const TEST_SOURCES = [
   { name: 'KC', repo: 'Ennyw/kc-kitchen-check', count: countKc },
 ];
 
+const DAYS = 28;
 const W = 860;
-const H = 336;
-
+const H = 400;
 const FONT = "'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
-const MONO = "'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace";
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// Transparent background so the graphic sits directly on the GitHub page. The palette mirrors
-// GitHub's own light and dark surfaces (white / #0d1117) with the profile's coral accent.
+// Transparent background, so it sits straight on the GitHub page: daytime in light mode, night in dark mode.
 const THEMES = {
-  light: {
-    ink: '#1f2328',
-    muted: '#59636e',
-    faint: '#8b949e',
-    line: '#d8dee4',
-    accent: '#c96442',
-    trackOpacity: 0.55,
-  },
-  dark: {
-    ink: '#f0f6fc',
-    muted: '#9198a1',
-    faint: '#6e7681',
-    line: '#30363d',
-    accent: '#e0805f',
-    trackOpacity: 0.7,
-  },
+  light: { i: 0, ink: '#1f2328', muted: '#59636e', wall: '#dfe4ea', side: '#c6cdd5', pane: '#f6f8fa', lit: '#fff3c4', accent: '#c96442', star: '#e0a100' },
+  dark: { i: 1, ink: '#f0f6fc', muted: '#9198a1', wall: '#262c36', side: '#1b2028', pane: '#39414d', lit: '#fff0b3', accent: '#e0805f', star: '#ffd257' },
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 const num = (n) => Number(n.toFixed(2));
-const attr = (name, value) => (value === undefined || value === null || value === false ? '' : ` ${name}="${value}"`);
-
-async function fetchWithRetry(url, options = {}, attempts = 4) {
+async function fetchWithRetry(url, options = {}, attempts = 7) {
   let lastError;
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
@@ -94,7 +80,7 @@ async function fetchWithRetry(url, options = {}, attempts = 4) {
     } catch (error) {
       lastError = error;
     }
-    await sleep(500 * (attempt + 1));
+    if (attempt < attempts - 1) await sleep(1000 * 2 ** attempt);   // about a minute in all, to ride out a GitHub wobble
   }
   throw lastError;
 }
@@ -182,8 +168,8 @@ async function readContributions(now) {
   const query = `query($login: String!, $from: DateTime!, $to: DateTime!) {
     user(login: $login) {
       contributionsCollection(from: $from, to: $to) {
-        totalCommitContributions
         totalPullRequestContributions
+        contributionCalendar { weeks { contributionDays { date contributionCount } } }
       }
     }
   }`;
@@ -197,262 +183,215 @@ async function readContributions(now) {
   const collection = payload.data?.user?.contributionsCollection;
   if (!collection) throw new Error(`No contributions collection returned for ${USER}`);
   return {
-    commits: collection.totalCommitContributions,
     pullRequests: collection.totalPullRequestContributions,
+    days: collection.contributionCalendar.weeks
+      .flatMap((week) => week.contributionDays)
+      .map((day) => ({ date: day.date, count: day.contributionCount }))
+      .slice(-DAYS),
   };
 }
 
+async function readReleases() {
+  const lists = await Promise.all(PROJECTS.map(async ({ repo, name }) => {
+    const url = `https://api.github.com/repos/${repo}/releases?per_page=100`;
+    const releases = await (await fetchWithRetry(url, { headers: apiHeaders })).json();
+    return releases
+      .filter((release) => !release.draft && release.published_at)
+      .map((release) => ({ name, tag: release.tag_name.replace(/^v(?=\d)/, ''), at: release.published_at }));
+  }));
+  return lists.flat().sort((a, b) => a.at.localeCompare(b.at));
+}
+
 async function collectStats() {
-  const now = new Date();
-  const [contributions, ...testCounts] = await Promise.all([
-    readContributions(now),
+  if (process.env.IMPACT_DATA) return JSON.parse(readFileSync(process.env.IMPACT_DATA, 'utf8'));
+  const [contributions, releases, ...testCounts] = await Promise.all([
+    readContributions(new Date()),
+    readReleases(),
     ...TEST_SOURCES.map(async (source) => {
       const value = await source.count();
       if (!Number.isInteger(value) || value <= 0) {
         throw new Error(`No tests counted for ${source.name}; check the counter in scripts/build-impact.mjs.`);
       }
-      return { name: source.name, value };
+      return value;
     }),
   ]);
-
-  const tests = testCounts.sort((a, b) => b.value - a.value);
-  const totalTests = tests.reduce((sum, item) => sum + item.value, 0);
-  const label = `${MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
-
+  const first = contributions.days[0].date;
   return {
-    updatedLabel: label,
-    kicker: `OPEN SOURCE \u00b7 ${label}`,
-    pill: `${PROJECTS.length} PROJECT${PROJECTS.length === 1 ? '' : 'S'}`,
-    title: 'Built to be useful. Tested to be trusted.',
-    subtitle: 'Tools for Cardano, Midnight, kitchens, reviews and files \u2014 and the numbers behind them.',
-    counters: [
-      { value: String(contributions.commits), label: 'commits', note: 'last 12 months' },
-      { value: String(contributions.pullRequests), label: 'pull requests', note: 'opened last 12 months' },
-      { value: String(PROJECTS.length), label: 'projects shipped', note: 'open source' },
-      { value: String(totalTests), label: 'automated tests & checks', note: 'across those projects' },
-    ],
-    tests,
-    testTotal: totalTests,
-    commits: contributions.commits,
-    pullRequests: contributions.pullRequests,
+    ...contributions,
+    releases: releases.filter((release) => release.at.slice(0, 10) >= first),
+    tests: testCounts.reduce((sum, value) => sum + value, 0),
   };
 }
 
-// ---- SVG rendering ---------------------------------------------------------
+// ---- drawing ---------------------------------------------------------------
 
-function text(content, x, y, opts = {}) {
-  const {
-    size = 13,
-    weight = 500,
-    fill,
-    family = FONT,
-    anchor = 'start',
-    spacing,
-    opacity,
-    cls,
-    style,
-  } = opts;
-  return `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}"${attr('text-anchor', anchor)}${attr('letter-spacing', spacing)}${attr('opacity', opacity)}${attr('class', cls)}${attr('style', style)}>${esc(content)}</text>`;
+const HOP = 0.55;        // seconds per day
+const REST = 4;          // seconds spent on the last roof before starting again
+const GROUND = 344;
+const TALLEST = 190;
+const STEP = W / DAYS;
+const WIDE = 23;
+const DEEP = 5;
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const niceDate = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+const total = (stats) => stats.days.reduce((sum, day) => sum + day.count, 0);
+
+function text(content, x, y, size, fill, { weight = 500, anchor = 'start', extra = '' } = {}) {
+  return `<text x="${num(x)}" y="${num(y)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${extra}>${esc(content)}</text>`;
 }
 
-function rect(x, y, width, height, opts = {}) {
-  const { rx = 0, fill = 'none', stroke, strokeWidth, strokeOpacity, fillOpacity, cls } = opts;
-  return `<rect x="${x}" y="${y}" width="${width}" height="${height}"${attr('rx', rx)} fill="${fill}"${attr('stroke', stroke)}${attr('stroke-width', strokeWidth)}${attr('stroke-opacity', strokeOpacity)}${attr('fill-opacity', fillOpacity)}${attr('class', cls)}/>`;
-}
-
-const COUNTER_LAYOUT = [
-  { x: 0, labelY: 134, baseY: 182, noteY: 201 },
-  { x: 248, labelY: 134, baseY: 182, noteY: 201 },
-  { x: 0, labelY: 242, baseY: 290, noteY: 309 },
-  { x: 248, labelY: 242, baseY: 290, noteY: 309 },
-];
-const ROW_H = 48;
-const DIGIT_W = 29;
-const VALUE_SIZE = 46;
-
-function counterCard(stats, index, theme) {
-  const { x, labelY, baseY, noteY } = COUNTER_LAYOUT[index];
-  const chars = [...stats.value];
-  const delay = [0.1, 0.28, 0.46, 0.64][index];
-  let col = 0;
-  let out = '';
-
-  out += text(stats.label.toUpperCase(), x, labelY, {
-    size: 10,
-    weight: 700,
-    family: MONO,
-    fill: theme.muted,
-    spacing: 1.25,
-  });
-
-  for (const ch of chars) {
-    if (ch === '+') {
-      const cx = x + col * DIGIT_W + DIGIT_W / 2;
-      out += text('+', cx, baseY, {
-        size: VALUE_SIZE,
-        weight: 700,
-        family: MONO,
-        fill: theme.accent,
-        anchor: 'middle',
-        cls: 'plus',
-        style: `animation-delay:${num(delay + 0.28)}s`,
-      });
-      col++;
-      continue;
-    }
-    if (!/\d/.test(ch)) throw new Error(`Unsupported counter character "${ch}" in "${stats.value}"`);
-    const digit = Number(ch);
-    const colX = x + col * DIGIT_W;
-    const cx = colX + DIGIT_W / 2;
-    const clipId = `clip-${index}-${col}`;
-    const colDelay = delay + col * 0.06;
-    out += `<clipPath id="${clipId}">${rect(colX - 1, baseY - 38, DIGIT_W + 2, 46, {})}</clipPath>`;
-    out += `<g clip-path="url(#${clipId})">`;
-    out += `<g class="roll r${digit}" style="transform:translateY(-${digit * ROW_H}px);animation-delay:${num(colDelay)}s">`;
-    for (let n = 0; n <= 9; n++) {
-      out += text(String(n), cx, baseY + n * ROW_H, {
-        size: VALUE_SIZE,
-        weight: 700,
-        family: MONO,
-        fill: theme.ink,
-        anchor: 'middle',
-      });
-    }
-    out += '</g></g>';
-    col++;
-  }
-
-  out += text(stats.note, x, noteY, { size: 12, weight: 500, fill: theme.muted });
-  return out;
-}
-
-function chartPanel(stats, theme) {
-  const left = 516;
-  const right = 860;
-  const rows = stats.tests;
-  const total = stats.testTotal;
-  const max = Math.max(...rows.map((row) => row.value));
-  const barX = 650;
-  const barW = 146;
-  const firstRow = 163;
-  const rowGap = rows.length > 5 ? 22 : 27;   // tighter rows once there are more projects, so the note still fits
-  let out = '';
-
-  out += text(`TESTS & CHECKS \u00b7 ${total}`, left, 134, {
-    size: 10,
-    weight: 700,
-    family: MONO,
-    fill: theme.muted,
-    spacing: 1.25,
-  });
-
-  rows.forEach((row, i) => {
-    const baseY = firstRow + i * rowGap;
-    const barH = 8;
-    const barY = baseY - barH;
-    const width = Math.max(4, num((row.value / max) * barW));
-    const delay = num(0.34 + i * 0.11);
-    out += text(row.name, left, baseY, {
-      size: 10.5,
-      weight: 600,
-      family: MONO,
-      fill: theme.ink,
-    });
-    out += rect(barX, barY, barW, barH, { rx: 4, fill: theme.line, fillOpacity: theme.trackOpacity });
-    out += `<rect x="${barX}" y="${barY}" width="${width}" height="${barH}" rx="4" fill="${theme.accent}" class="bar" style="animation-delay:${delay}s"/>`;
-    out += text(String(row.value), right, baseY, {
-      size: 11.5,
-      weight: 700,
-      family: MONO,
-      fill: theme.accent,
-      anchor: 'end',
-      cls: 'appear',
-      style: `animation-delay:${num(delay + 0.65)}s`,
-    });
-  });
-
-  const lastRow = firstRow + (rows.length - 1) * rowGap;
-  const dividerY = lastRow + 20;
-  out += `<line x1="${left}" y1="${dividerY}" x2="${right}" y2="${dividerY}" stroke="${theme.line}" stroke-width="1" opacity="0.85"/>`;
-  out += text('Unit, contract, emulator, browser and safety checks.', left, dividerY + 20, {
-    size: 11,
-    weight: 500,
-    fill: theme.muted,
-  });
-  return out;
-}
-
-function keyframes() {
-  let css = '@keyframes r0{from{transform:translateY(0)}to{transform:translateY(0)}}\n';
-  for (let d = 1; d <= 9; d++) {
-    css += `@keyframes r${d}{from{transform:translateY(0)}to{transform:translateY(-${d * ROW_H}px)}}\n`;
-  }
-  return css;
-}
+const STAR = Array.from({ length: 10 }, (_, k) => {
+  const r = k % 2 ? 4 : 9, a = (k * Math.PI) / 5 - Math.PI / 2;
+  return `${num(r * Math.cos(a))},${num(r * Math.sin(a))}`;
+}).join(' ');
 
 function describe(stats) {
-  const testList = stats.tests.map((row) => `${row.name} ${row.value}`).join(', ');
-  return `Open-source shipping log updated ${stats.updatedLabel}. ${stats.title} ` +
-    `In the last 12 months: ${stats.commits} commits, ${stats.pullRequests} pull requests opened, ` +
-    `${PROJECTS.length} projects shipped, and ${stats.testTotal} automated tests and checks across those projects. ` +
-    `Tests and checks by project (${stats.testTotal} total): ${testList} (unit, contract, emulator and browser checks).`;
+  const best = stats.days.reduce((a, b) => (b.count > a.count ? b : a));
+  const last = stats.releases.at(-1);
+  return `A row of rooftops, one for each of the last ${stats.days.length} days, as tall as the day was busy. ` +
+    `${plural(total(stats), 'contribution')}, busiest on ${niceDate(best.date)} with ${best.count}. ` +
+    `${plural(stats.releases.length, 'release')}${last ? `, the latest being ${last.name} ${last.tag} on ${niceDate(last.at)}` : ''}. ` +
+    `${plural(stats.pullRequests, 'pull request')} in a year and ${stats.tests} automated tests.`;
 }
 
 function buildSvg(stats, themeName) {
-  const theme = THEMES[themeName];
-  const description = describe(stats);
+  const t = THEMES[themeName];
+  const n = stats.days.length;
+  const loop = n * HOP + REST;
+  const pc = (seconds) => `${num((seconds / loop) * 100)}%`;
+  const most = Math.max(1, ...stats.days.map((day) => day.count));
 
-  const defs = `<defs><style>
-text{font-kerning:normal}
-.roll{animation:roll 1.35s cubic-bezier(.16,1,.3,1) both}
-${Array.from({ length: 10 }, (_, d) => `.roll.r${d}{animation-name:r${d}}`).join('\n')}
-.plus{animation:plusIn .45s ease-out both}
-.appear{animation:appear .5s ease-out both}
-.bar{transform-box:fill-box;transform-origin:left center;animation:barGrow 1.05s cubic-bezier(.16,1,.3,1) both}
-@keyframes plusIn{from{opacity:0}to{opacity:1}}
-@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-${keyframes()}
-@media (prefers-reduced-motion: reduce){
-  .roll,.plus,.appear,.bar{animation:none!important}
-}
-</style></defs>`;
-
-  let body = '';
-  // Header
-  body += `<circle cx="3.5" cy="16.5" r="3.5" fill="${theme.accent}"/>`;
-  body += text(stats.kicker, 16, 20, {
-    size: 10.5,
-    weight: 700,
-    family: MONO,
-    fill: theme.accent,
-    spacing: 1.6,
+  const days = stats.days.map((day, i) => {
+    const out = stats.releases.filter((release) => release.at.slice(0, 10) === day.date);
+    const names = [...new Set(out.map((release) => release.name))];
+    const newest = out.at(-1);
+    return {
+      ...day,
+      i,
+      at: i * HOP,
+      x: i * STEP + 1,
+      top: GROUND - (day.count ? 22 + (TALLEST - 22) * Math.sqrt(day.count / most) : 5),
+      colour: newest ? PROJECTS.find((project) => project.name === newest.name).colour[t.i] : t.accent,
+      release: newest && `${newest.name} ${newest.tag}${names.length > 1 ? ` and ${names.length - 1} more` : ''}`,
+    };
   });
-  body += text(stats.pill, W, 20, {
-    size: 10,
-    weight: 600,
-    family: MONO,
-    fill: theme.muted,
-    anchor: 'end',
-    spacing: 1.25,
+
+  let css = '';
+  let city = '';
+
+  // Buildings, dark until the avatar lands on them.
+  for (const d of days) {
+    const h = GROUND - d.top, x = d.x, r = x + WIDE;
+    const shape = (front, side) =>
+      `<path d="M${num(x)} ${num(d.top)}h${WIDE}v${num(h)}h-${WIDE}z" fill="${front}"/>` +
+      `<path d="M${num(x)} ${num(d.top)}l${DEEP}-${DEEP}h${WIDE}l-${DEEP} ${DEEP}zM${num(r)} ${num(d.top)}l${DEEP}-${DEEP}v${num(h)}l-${DEEP} ${DEEP}z" fill="${side}"/>`;
+    let panes = '';
+    for (let y = d.top + 8, row = 0; y + 8 < GROUND - 3; y += 14, row++) {
+      for (let c = 0; c < 2; c++) if ((d.i * 7 + row * 5 + c * 3) % 6) panes += `M${num(x + 4.5 + c * 8.5)} ${num(y)}h5.5v7h-5.5z`;
+    }
+    const windows = (fill) => (panes ? `<path d="${panes}" fill="${fill}"/>` : '');
+    city += shape(t.wall, t.side) + windows(t.pane);
+    if (!d.count) continue;
+    const on = pc(d.at + 0.02), off = pc(d.at);
+    css += `@keyframes l${d.i}{0%,${off}{opacity:0}${on},98%{opacity:1}100%{opacity:0}}`;
+    city += `<g class="a" style="animation-name:l${d.i}">${shape(d.colour, d.colour)}` +
+      `<path d="M${num(r)} ${num(d.top)}l${DEEP}-${DEEP}v${num(h)}l-${DEEP} ${DEEP}z" fill="#000" opacity=".28"/>` +
+      `<path d="M${num(x)} ${num(d.top)}l${DEEP}-${DEEP}h${WIDE}l-${DEEP} ${DEEP}z" fill="#fff" opacity=".35"/>${windows(t.lit)}</g>`;
+  }
+
+  // Stars to collect, and the day's score popping up on landing.
+  for (const d of days) {
+    const cx = num(d.x + WIDE / 2 + 2);
+    if (d.release) {
+      css += `@keyframes s${d.i}{0%,${pc(Math.max(0, d.at - 0.12))}{opacity:1;transform:none}${pc(d.at + 0.1)},98%{opacity:0;transform:translateY(-16px) scale(1.7)}100%{opacity:1;transform:none}}`;
+      city += `<g transform="translate(${cx} ${num(d.top - 18)})"><polygon class="a got" style="animation-name:s${d.i}" points="${STAR}" fill="${t.star}"/></g>`;
+    }
+    if (d.count) {
+      const last = d.i === n - 1, end = last ? loop * 0.97 : d.at + HOP;
+      css += `@keyframes p${d.i}{0%,${pc(d.at)}{opacity:0;transform:translateY(12px)}${pc(d.at + 0.1)},${pc(end - 0.12)}{opacity:1;transform:none}${pc(end)},100%{opacity:0;transform:translateY(-8px)}}`;
+      city += text(`+${d.count}`, Math.min(cx, W - 26), d.top - 46, 19, t.ink, { weight: 700, anchor: 'middle', extra: ` class="a${last ? '' : ' off'}" style="animation-name:p${d.i}"` });
+    }
+  }
+
+  // The avatar: sideways in one group, up and down in another, squash and stretch in a third.
+  const spot = (d) => [num(d.x + WIDE / 2 + 2), num(d.top - 17)];
+  let across = '', up = '', squash = '';
+  days.forEach((d, i) => {
+    const [x, y] = spot(d), leave = d.at + HOP * 0.3;
+    across += `${pc(d.at)}{transform:translateX(${x}px)}`;
+    up += `${pc(d.at)}{transform:translateY(${y}px)}`;
+    squash += `${pc(d.at)}{transform:scale(1.22,.76)}${pc(d.at + HOP * 0.2)}{transform:none}`;
+    if (i === n - 1) return;
+    const next = spot(days[i + 1]);
+    across += `${pc(leave)}{transform:translateX(${x}px)}`;
+    up += `${pc(leave)}{transform:translateY(${y}px);animation-timing-function:cubic-bezier(.2,.7,.5,1)}` +
+      `${pc((leave + d.at + HOP) / 2)}{transform:translateY(${num(Math.min(y, next[1]) - 24)}px);animation-timing-function:cubic-bezier(.5,0,.8,.4)}`;
+    squash += `${pc(leave + 0.05)}{transform:scale(.88,1.14)}${pc(d.at + HOP - 0.02)}{transform:none}`;
   });
-  body += text(stats.title, 0, 62, { size: 29, weight: 700, fill: theme.ink, spacing: -0.6 });
-  body += text(stats.subtitle, 0, 86, { size: 13.8, weight: 500, fill: theme.muted });
+  const [endX, endY] = spot(days[n - 1]);
+  const arrive = days[n - 1].at;
+  css += `@keyframes x{${across}100%{transform:translateX(${endX}px)}}@keyframes y{${up}` +
+    [0.9, 1.7, 2.5].map((k) => `${pc(arrive + k)}{transform:translateY(${endY}px);animation-timing-function:ease-out}${pc(arrive + k + 0.2)}{transform:translateY(${num(endY - 16)}px);animation-timing-function:ease-in}${pc(arrive + k + 0.4)}{transform:translateY(${endY}px)}`).join('') +
+    `100%{transform:translateY(${endY}px)}}@keyframes q{${squash}100%{transform:none}}` +
+    `@keyframes f{0%{opacity:0}1%,98%{opacity:1}100%{opacity:0}}`;
+  const avatar = `<g class="a" style="animation-name:f"><g class="a" style="animation-name:x;transform:translateX(${endX}px)"><g class="a" style="animation-name:y;transform:translateY(${endY}px)">` +
+    `<g class="a feet" style="animation-name:q"><circle r="16" fill="${t.accent}" stroke="#fff" stroke-width="2"/>` +
+    `<text y="5" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" font-family="Consolas,Menlo,monospace">{e}</text></g></g></g></g>`;
 
-  // Hairline dividers do the work of boxes: editorial grid, no card around it.
-  body += `<line x1="0" y1="106" x2="${W}" y2="106" stroke="${theme.line}" stroke-width="1"/>`;
-  body += `<line x1="492.5" y1="126" x2="492.5" y2="318" stroke="${theme.line}" stroke-width="1" opacity="0.85"/>`;
-  body += `<line x1="0" y1="221" x2="476" y2="221" stroke="${theme.line}" stroke-width="1" opacity="0.85"/>`;
+  // Scoreboard: strips of text that step on by one line per day.
+  const LINE = 80;
+  let sum = 0, score = '', news = '', steps = '';
+  days.forEach((d, i) => {
+    sum += d.count;
+    score += text(String(sum), 0, 50 + i * LINE, 56, t.ink, { weight: 800, extra: ' letter-spacing="-1.5"' });
+    news += text(niceDate(d.date), W, 30 + i * LINE, 26, t.ink, { weight: 700, anchor: 'end' }) +
+      text(d.release ? `\u2605 ${d.release}` : d.count ? 'Building' : 'Day off', W, 56 + i * LINE, 19, d.release ? d.colour : t.muted, { weight: d.release ? 700 : 500, anchor: 'end' });
+    steps += `${pc(d.at)}{transform:translateY(${-i * LINE}px)}`;
+  });
+  const end = -(n - 1) * LINE;
+  css += `@keyframes b{${steps}100%{transform:translateY(${end}px)}}`;
+  const strip = (inner) => `<g class="a step" style="animation-name:b;transform:translateY(${end}px)">${inner}</g>`;
+  const board = `<clipPath id="c"><path d="M0 0h${W}v66h-${W}z"/></clipPath><g clip-path="url(#c)">${strip(score + news)}</g>` +
+    text(`contributions in ${n} days`, 0, 88, 19, t.muted);
 
-  // Counters + tests chart
-  stats.counters.forEach((counter, i) => { body += counterCard(counter, i, theme); });
-  body += chartPanel(stats, theme);
+  // Weather: sun and clouds by day, moon and stars by night.
+  let sky = '';
+  if (themeName === 'dark') {
+    for (let k = 0; k < 34; k++) {
+      const x = (k * 263 + 41) % W, y = 100 + ((k * 97) % 130);
+      sky += `<circle class="tw" style="animation-delay:-${num((k * 0.7) % 4)}s" cx="${x}" cy="${y}" r="${k % 4 ? 1.1 : 1.7}" fill="#c9d1d9"/>`;
+    }
+    sky += `<path d="M446 22a22 22 0 1 0 20 32a18 18 0 0 1-20-32z" fill="#ffe9a8"/>`;
+  } else {
+    sky += `<circle cx="446" cy="42" r="21" fill="#ffc94d"/>`;
+    [[120, 128, 1, 46], [330, 112, 0.75, 60]].forEach(([x, y, s, time]) => {
+      sky += `<g class="cloud" style="animation-duration:${time}s"><path transform="translate(${x} ${y}) scale(${s})" d="M0 26a13 13 0 0 1 4-25.5a20 20 0 0 1 37-5a16 16 0 0 1 27 9a11 11 0 0 1 0 21.5z" fill="#e6ebf1"/></g>`;
+    });
+  }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="impact-title impact-desc">
-<title id="impact-title">${esc(stats.title)}</title>
-<desc id="impact-desc">${esc(description)}</desc>
-${defs}
-${body}
+  const footer = [plural(stats.releases.length, 'release'), `${plural(stats.pullRequests, 'pull request')} in a year`, `${stats.tests} automated tests`].join('  \u00b7  ');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}" role="img" aria-labelledby="impact-desc">
+<desc id="impact-desc">${esc(describe(stats))}</desc>
+<style>
+.a{animation:${num(loop)}s linear infinite}
+.step{animation-timing-function:step-end}
+.got{opacity:0}.off{opacity:0}
+.feet{transform-origin:0 16px}
+.tw{animation:tw 4s ease-in-out infinite}
+.cloud{animation:cloud 50s ease-in-out infinite alternate}
+@keyframes tw{50%{opacity:.2}}
+@keyframes cloud{to{transform:translateX(300px)}}
+${css}
+@media (prefers-reduced-motion:reduce){.a,.tw,.cloud{animation:none!important}}
+</style>
+${sky}
+${board}
+<path d="M0 ${GROUND + 0.5}h${W}" stroke="${t.side}" stroke-width="2"/>
+${city}
+${avatar}
+${text(footer, W / 2, H - 16, 19, t.muted, { anchor: 'middle' })}
 </svg>
 `;
 }
@@ -495,9 +434,4 @@ if (start === -1 || end === -1) {
 const nextReadme = readme.slice(0, start) + readmeBlock(stats, hash) + readme.slice(end + END_MARK.length);
 if (nextReadme !== readme) writeFileSync(README, nextReadme, 'utf8');
 
-console.log(
-  `Impact card: ${stats.commits} commits, ${stats.pullRequests} pull requests (last 12 months), ` +
-  `${PROJECTS.length} projects, ${stats.testTotal} tests/checks ` +
-  `(${stats.tests.map((row) => `${row.name} ${row.value}`).join(', ')}); updated ${stats.updatedLabel}; v=${hash}; ` +
-  `README ${nextReadme === readme ? 'unchanged' : 'updated'}.`,
-);
+console.log(`Rooftops: ${describe(stats)} v=${hash}; README ${nextReadme === readme ? 'unchanged' : 'updated'}.`);
