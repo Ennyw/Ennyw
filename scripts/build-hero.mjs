@@ -1,204 +1,209 @@
-#!/usr/bin/env node
-// Builds assets/hero-light.svg and assets/hero-dark.svg: the self-hosted animated intro
-// at the top of the profile README. Transparent background, same palette and typography as the
-// impact card. On a ~20s loop the title types in letter by letter with a caret that stays
-// attached to the last letter, the subtitle cycles through three lines with a typewriter
-// reveal, and the finished title keeps a blinking coral caret. Everything is static under
-// prefers-reduced-motion.
-// Run with:  node scripts/build-hero.mjs
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Builds the animated centrepiece of the profile README: a cloud of dots that spells ELLIOT, then turns
+// into one 3D object per project. Plain SVG and CSS, no scripts, so GitHub will play it.
+//
+//   node scripts/build-hero.mjs     writes assets/hero-light.svg and assets/hero-dark.svg
+//
+// Every shape is sampled into the same number of evenly spread points. Each dot carries its position and
+// brightness for every pose, and one shared set of keyframes walks all of them through the scenes.
+import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ASSETS = join(ROOT, 'assets');
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
+const DOTS = 1000, W = 860, H = 500, CX = 430, CY = 196;
+const SCENE = 3.8, MORPH = 1.15;                       // seconds per scene, and how much of it is the change
+const YAW = [-30, 0, 30], PITCH = 16;
 
-const W = 860;
-const H = 140;
+let seed = 7;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+const mix = (a, b, t) => a + (b - a) * t;
 
-const FONT = "'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
-const MONO = "'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace";
-
-// Mirrors GitHub's light and dark surfaces (white / #0d1117) with the profile's coral accent.
-const THEMES = {
-  light: {
-    ink: '#1f2328',
-    muted: '#59636e',
-    faint: '#8b949e',
-    line: '#d8dee4',
-    accent: '#c96442',
-  },
-  dark: {
-    ink: '#f0f6fc',
-    muted: '#9198a1',
-    faint: '#6e7681',
-    line: '#30363d',
-    accent: '#e0805f',
-  },
+// Points along the twelve edges of a box, so solid things read as solid.
+const EDGES = .34;
+const boxEdge = (x, y, z, w, h, d, b) => () => {
+  let f = rnd() * (w + h + d), s = rnd() < .5 ? -1 : 1, q = rnd() < .5 ? -1 : 1, k = Math.SQRT1_2, u = rnd() - .5;
+  if ((f -= w) < 0) return { p: [x + u * w, y + s * h / 2, z + q * d / 2], n: [0, s * k, q * k], b };
+  if ((f -= h) < 0) return { p: [x + s * w / 2, y + u * h, z + q * d / 2], n: [s * k, 0, q * k], b };
+  return { p: [x + s * w / 2, y + q * h / 2, z + u * d], n: [s * k, q * k, 0], b };
 };
 
-const KICKER = 'SELF-TAUGHT SOFTWARE DEVELOPER';
-const TITLE = "Hi, I'm Elliot.";
-const SUBTITLES = [
-  'I like seeing ideas all the way through \u2014 from first sketch to something people can use.',
-  'Built to be useful, tested to be trusted \u2014 apps, developer tools and smart contracts.',
-  'Self-taught and open source: tools for Cardano, Midnight, kitchens and reviews.',
+// ---- surfaces: each returns a random point {p, n, b}: position, outward normal, brightness ------------
+const box = (x, y, z, w, h, d, b = 1) => ({
+  area: 2 * (w * h + w * d + h * d), length: w + h + d, edge: boxEdge(x, y, z, w, h, d, Math.max(b, 1.1) * 1.3),
+  pick() {
+    const f = rnd() * (w * h + w * d + h * d), s = rnd() < .5 ? -1 : 1, u = rnd() - .5, v = rnd() - .5;
+    if (f < w * h) return { p: [x + u * w, y + v * h, z + s * d / 2], n: [0, 0, s], b };
+    if (f < w * h + w * d) return { p: [x + u * w, y + s * h / 2, z + v * d], n: [0, s, 0], b };
+    return { p: [x + s * w / 2, y + u * h, z + v * d], n: [s, 0, 0], b };
+  },
+});
+// A profile [[radius, y], ...] spun round the vertical axis.
+const lathe = (profile, b = 1) => {
+  const segs = profile.slice(1).map((q, i) => {
+    const a = profile[i], len = Math.hypot(q[0] - a[0], q[1] - a[1]);
+    return { a, q, len, area: Math.PI * (a[0] + q[0]) * len };
+  });
+  const area = segs.reduce((s, g) => s + g.area, 0);
+  return {
+    area,
+    pick() {
+      let f = rnd() * area, g = segs[0];
+      for (g of segs) if ((f -= g.area) < 0) break;
+      let t = rnd();
+      const r0 = g.a[0], r1 = g.q[0];
+      if (r0 !== r1) t = (Math.sqrt(r0 * r0 + t * (r1 * r1 - r0 * r0)) - r0) / (r1 - r0);
+      const r = mix(r0, r1, t), y = mix(g.a[1], g.q[1], t), k = rnd() * 2 * Math.PI;
+      const nr = (g.q[1] - g.a[1]) / g.len, ny = -(r1 - r0) / g.len;
+      return { p: [r * Math.cos(k), y, r * Math.sin(k)], n: [nr * Math.cos(k), ny, nr * Math.sin(k)], b: typeof b === 'function' ? b(y) : b };
+    },
+  };
+};
+// A tube bent along an arc in the front plane.
+const arc = (x, y, R, r, from, to, b = 1) => ({
+  area: 2 * Math.PI * r * R * (to - from),
+  pick() {
+    const a = mix(from, to, rnd()), k = rnd() * 2 * Math.PI, m = R + r * Math.cos(k);
+    return { p: [x + m * Math.cos(a), y + m * Math.sin(a), r * Math.sin(k)], n: [Math.cos(k) * Math.cos(a), Math.cos(k) * Math.sin(a), Math.sin(k)], b };
+  },
+});
+// The letter O: a flat ring with depth.
+const ring = (x, y, rx, ry, t, d) => ({
+  area: 2 * Math.PI * (rx + ry - t) * t * 1.35,
+  pick() {
+    const k = rnd() * 2 * Math.PI, c = Math.cos(k), s = Math.sin(k);
+    if (rnd() < .72) {
+      const m = rnd() * t, f = rnd() < .8 ? 1 : -1;
+      return { p: [x + (rx - m) * c, y + (ry - m) * s, f * d / 2], n: [0, 0, f], b: 1 };
+    }
+    const inner = rnd() < .5, m = inner ? t : 0, q = inner ? -1 : 1;
+    return { p: [x + (rx - m) * c, y + (ry - m) * s, (rnd() - .5) * d], n: [q * c, q * s, 0], b: 1 };
+  },
+});
+
+// ---- the objects (y points down) ----------------------------------------------------------------------
+const word = () => {
+  const h = 158, t = 33, d = 34, w = 92, gap = 27, y = 0, parts = [];
+  let x = 0;
+  const bar = (cx, cy, bw, bh) => parts.push(box(cx, cy, 0, bw, bh, d));
+  const E = () => { bar(x + t / 2, y, t, h); for (const k of [-1, 0, 1]) bar(x + t + (w - t) / 2 - (k ? 0 : 5), k * (h - t) / 2, w - t - (k ? 0 : 10), t); x += w + gap; };
+  const L = () => { bar(x + t / 2, y, t, h); bar(x + t + (w - t) / 2, (h - t) / 2, w - t, t); x += w + gap; };
+  E(); L(); L();
+  bar(x + t / 2, y, t, h); x += t + gap;
+  parts.push(ring(x + 70, y, 70, h / 2 + 3, t, d)); x += 140 + gap - 6;
+  bar(x + 54, -(h - t) / 2, 108, t); bar(x + 54, t / 2, t, h - t); x += 108;
+  return { parts, shift: -x / 2, yaw: [-9, 0, 9], pitch: 5, edges: 0 };
+};
+const SHAPES = [
+  { name: '', text: 'I build software and see it all the way through.', color: ['#c96442', '#e07a55'], make: word },
+  { name: 'DiskMind', text: 'Finds any file you can describe', color: ['#2f6fde', '#6ea8ff'], make: () => ({ parts: [
+    box(0, 0, 0, 244, 250, 20, .62), box(12, -82, 0, 130, 84, 27, 1.5), box(44, -82, 0, 26, 56, 31, .25), box(0, 62, 0, 184, 124, 25, 1.25)] }) },
+  { name: 'KC', text: 'Food-safety records that work with no signal', color: ['#0f8f7e', '#3fd0ba'], make: () => ({ parts: [
+    box(0, -84, 0, 156, 104, 124, .9), box(0, 58, 0, 156, 172, 124, .9), box(-56, -84, 70, 11, 58, 14, 2.6), box(-56, 24, 70, 11, 76, 14, 2.6)] }) },
+  { name: 'Maitre', text: 'Answers reviews, holds the risky ones for you', color: ['#b67a08', '#ffc24d'], make: () => ({ parts: [
+    lathe([[0, -92], [34, -89], [68, -77], [98, -55], [118, -25], [126, 12], [126, 32]]), lathe([[126, 44], [148, 48], [152, 62], [152, 74], [0, 74]], .85), lathe([[0, -128], [15, -126], [19, -116], [15, -106], [9, -104], [9, -92]], 1.8)] }) },
+  { name: 'Gigsy', text: 'Locks the reward before the work starts', color: ['#1f8a4c', '#58d68d'], make: () => ({ parts: [
+    box(0, 48, 0, 208, 158, 62, .8), arc(0, -30, 66, 15, Math.PI, 2 * Math.PI, 1.3), box(0, 34, 32, 34, 34, 8, 2.6), box(0, 66, 32, 15, 42, 8, 2.6)] }) },
+  { name: 'Compact Lab', text: 'Real compiler feedback for AI coding agents', color: ['#7a4fd6', '#b494ff'], make: () => ({ parts: [
+    lathe([[31, -132], [38, -132], [38, -120], [28, -118], [28, -50], [122, 92], [122, 106], [112, 116], [0, 116]], y => (y > 24 ? 1.45 : .55))] }) },
+  { name: 'LovelaceLM', text: 'A language model that lives on a blockchain', color: ['#1d4ed8', '#7aa2ff'], make: () => ({ parts: [
+    ...[-168, 0, 168].map(x => box(x, 0, 0, 112, 112, 112, .95)), box(-84, 0, 0, 58, 16, 16, 1.7), box(84, 0, 0, 58, 16, 16, 1.7)], yaw: [-26, 0, 26], pitch: 22 }) },
 ];
 
-// Loop timeline, in seconds.
-const SLOT = 6.2;                  // time each subtitle line gets
-const SUB_START = 1.8;             // subtitles begin once the title has finished typing
-const LOOP = SUB_START + SUBTITLES.length * SLOT; // 20.4s
-const TITLE_START = 0.25;
-const TITLE_STEP = 0.095;          // delay between title letters
-const TITLE_HOLD_END = LOOP - 0.55; // title starts fading out here...
-const TITLE_FADE_END = LOOP - 0.2;  // ...and is gone by here
-const SUB_LINE_START = 0.05;       // pause after a subtitle slot begins
-const TYPE_STEP = 0.032;           // delay between subtitle characters
-const CHAR_FADE = 0.07;            // time for one subtitle character to fade in
-const SUB_OUT_START = 5.0;         // line starts fading out this long into its slot
-const SUB_OUT_END = 5.4;           // ...and is gone by here
-
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const glyph = (ch) => (ch === ' ' ? '&#160;' : esc(ch));
-const pct = (seconds) => `${((seconds / LOOP) * 100).toFixed(3)}%`;
-
-function text(content, x, y, opts = {}) {
-  const { size = 14, weight = 500, fill, family = FONT, anchor = 'start', spacing, cls, style } = opts;
-  const attrs = [
-    `x="${x}"`,
-    `y="${y}"`,
-    `font-family="${family}"`,
-    `font-size="${size}"`,
-    `font-weight="${weight}"`,
-    `fill="${fill}"`,
-    anchor !== 'start' ? `text-anchor="${anchor}"` : '',
-    spacing !== undefined ? `letter-spacing="${spacing}"` : '',
-    cls ? `class="${cls}"` : '',
-    style ? `style="${style}"` : '',
-  ].filter(Boolean).join(' ');
-  return `<text ${attrs}>${esc(content)}</text>`;
-}
-
-// True incremental typing: one centred <text> per prefix, each visible for a single step, with
-// the caret sitting right after the last typed letter. The full title then holds with a blinking
-// caret until it fades out and the loop restarts.
-function titleTimeline(theme) {
-  const chars = [...TITLE];
-  const cx = W / 2;
-  let css = '';
-  let body = '';
-  const caretAttrs = (blink) =>
-    `${blink ? 'class="caret" ' : ''}dx="8" font-size="43" font-weight="400" fill="${theme.accent}"`;
-  const glyphCaret = '\u258f';
-
-  for (let n = 1; n <= chars.length; n++) {
-    const start = TITLE_START + (n - 1) * TITLE_STEP;
-    const isFull = n === chars.length;
-    const name = `tp${n}`;
-    css += `.${name}{animation:${name} ${LOOP}s linear infinite}\n`;
-    if (isFull) {
-      css +=
-        `@keyframes ${name}{0%{opacity:0}${pct(start - 0.03)}{opacity:0}${pct(start)}{opacity:1}` +
-        `${pct(TITLE_HOLD_END)}{opacity:1}${pct(TITLE_FADE_END)}{opacity:0}100%{opacity:0}}\n`;
-    } else {
-      const end = start + TITLE_STEP;
-      css +=
-        `@keyframes ${name}{0%{opacity:0}${pct(start - 0.03)}{opacity:0}${pct(start)}{opacity:1}` +
-        `${pct(end - 0.03)}{opacity:1}${pct(end)}{opacity:0}100%{opacity:0}}\n`;
+// Evenly spread points: of a few random candidates, keep the one furthest from those already placed.
+// Sides that never face the viewer are skipped, so every dot counts.
+function sample({ parts, shift = 0, edges = EDGES }, yaw, pitch) {
+  const total = parts.reduce((s, p) => s + p.area, 0), pts = [];
+  const ridged = parts.filter(p => p.edge), ridge = ridged.reduce((s, p) => s + p.length, 0);
+  const seen = q => yaw.filter(y => pose(q, y, pitch).front).length >= 2;
+  const draw = edge => {
+    let list = edge ? ridged : parts, f = rnd() * (edge ? ridge : total), part = list[0];
+    for (part of list) if ((f -= edge ? part.length : part.area) < 0) break;
+    return edge ? part.edge() : part.pick();
+  };
+  while (pts.length < DOTS) {
+    let best = null, far = -1;
+    for (let c = 0; c < 14; c++) {
+      const q = draw(ridge && pts.length < DOTS * edges);
+      if (!seen(q)) continue;
+      let near = 1e9;
+      for (const o of pts) near = Math.min(near, (o.p[0] - q.p[0]) ** 2 + (o.p[1] - q.p[1]) ** 2 + (o.p[2] - q.p[2]) ** 2);
+      if (near > far) { far = near; best = q; }
     }
-    const prefix = chars.slice(0, n).join('');
-    const cls = isFull ? `tstep tfull ${name}` : `tstep ${name}`;
-    body +=
-      `<text class="${cls}" x="${cx}" y="88" font-family="${FONT}" font-size="50" font-weight="700" ` +
-      `fill="${theme.ink}" text-anchor="middle" letter-spacing="-1.2">` +
-      `${esc(prefix)}<tspan ${caretAttrs(isFull)}>${glyphCaret}</tspan></text>`;
+    if (best) pts.push(best);
   }
-  return { css, body };
+  for (const q of pts) q.p[0] += shift;
+  return pts;
 }
 
-function subtitleTimeline() {
-  let css = '';
-  let charIndex = 0;
-  const lines = SUBTITLES.map((line, k) => {
-    const chars = [...line];
-    const base = SUB_START + k * SLOT;
-    let spans = '';
-    chars.forEach((ch, i) => {
-      const appear = base + SUB_LINE_START + i * TYPE_STEP;
-      const visible = appear + CHAR_FADE;
-      const outStart = base + SUB_OUT_START;
-      const outEnd = base + SUB_OUT_END;
-      const name = `s${charIndex}`;
-      css +=
-        `.${name}{animation:${name} ${LOOP}s linear infinite}\n` +
-        `@keyframes ${name}{0%{opacity:0}${pct(appear)}{opacity:0}${pct(visible)}{opacity:1}` +
-        `${pct(outStart)}{opacity:1}${pct(outEnd)}{opacity:0}100%{opacity:0}}\n`;
-      spans += `<tspan class="sc ${name}">${glyph(ch)}</tspan>`;
-      charIndex++;
-    });
-    return `<text class="sub sub-${k}" x="${W / 2}" y="120" font-family="${FONT}" font-size="14.5" font-weight="500" text-anchor="middle">${spans}</text>`;
+const LIGHT = [-.42, -.58, .7];
+function pose(q, yaw, pitch) {
+  const turn = ([x, y, z]) => {
+    const a = yaw * Math.PI / 180, b = pitch * Math.PI / 180;
+    const X = x * Math.cos(a) + z * Math.sin(a), Z = -x * Math.sin(a) + z * Math.cos(a);
+    return [X, y * Math.cos(b) + Z * Math.sin(b), -y * Math.sin(b) + Z * Math.cos(b)];
+  };
+  const [x, y, z] = turn(q.p), n = turn(q.n), s = 1000 / (1000 - z);
+  const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+  const o = n[2] < 0 ? .04 : Math.min(1, (.4 + .85 * lit) * q.b * Math.min(1, .45 + n[2] * 3));
+  return { x: Math.round(CX + x * s), y: Math.round(CY + y * s), o, front: n[2] > .02 };
+}
+
+const poses = [];                                      // [scene][frame][dot]
+for (const s of SHAPES) {
+  const m = s.make(), yaw = m.yaw || YAW, pitch = m.pitch ?? PITCH, pts = sample(m, yaw, pitch);
+  // Dots keep roughly their place round the centre from one shape to the next, so the cloud folds rather than scrambles.
+  pts.sort((a, b) => (a.p[0] + a.p[1] * .35) - (b.p[0] + b.p[1] * .35));
+  for (let i = 0; i + 24 <= pts.length; i += 24) {
+    const part = pts.slice(i, i + 24);
+    for (let k = part.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [part[k], part[j]] = [part[j], part[k]]; }
+    pts.splice(i, 24, ...part);
+  }
+  poses.push(yaw.map(y => pts.map(q => pose(q, y, pitch))));
+}
+
+const N = SHAPES.length, T = N * SCENE, pc = s => +(s / T * 100).toFixed(2) + '%';
+const id = k => 'abcdefghijklmnopqrstuvwxyz'[k];
+const op = o => (o >= .995 ? '1' : o.toFixed(2).slice(1));
+
+function build(dark) {
+  const ink = dark ? '#f2efe9' : '#1a1918', soft = dark ? '#a39e95' : '#6b665e', c = dark ? 1 : 0;
+  let move = '', hue = '', caps = '', css = '';
+  SHAPES.forEach((s, i) => {
+    const t0 = i * SCENE, hold = SCENE - MORPH;
+    for (let f = 0; f < 3; f++) {
+      const k = id(i * 3 + f);
+      // turning is steady; the change of shape eases in and out
+      move += `${pc(t0 + hold * f / 2)}{transform:translate(var(--${k}));opacity:var(--${k.toUpperCase()});animation-timing-function:${f === 2 ? 'cubic-bezier(.7,0,.2,1)' : 'linear'}}`;
+    }
+    hue += `${pc(t0)},${pc(t0 + hold)}{fill:${s.color[c]}}`;
+    const a = i ? t0 - .3 : 0, b = t0 + hold;
+    css += `@keyframes c${i}{${i ? `0%,${pc(a)}{opacity:0;transform:translateY(10px)}${pc(t0 + .15)},${pc(b - .1)}{opacity:1;transform:none}${pc(b + .25)},to{opacity:0;transform:translateY(-10px)}`
+      : `0%,${pc(b - .1)}{opacity:1;transform:none}${pc(b + .25)},${pc(T - .4)}{opacity:0}to{opacity:1}`}}.c${i}{animation:c${i} ${T}s infinite${i ? ';opacity:0' : ''}}`;
+    caps += i
+      ? `<g class="c${i}"><text class="n" x="${CX}" y="418">${s.name}</text><text class="t" x="${CX}" y="458">${s.text}</text></g>`
+      : `<g class="c0"><text class="t" x="${CX}" y="352">${s.text}</text></g>`;
   });
-  return { css, lines: lines.join('') };
+  move += 'to{transform:translate(var(--a));opacity:var(--A)}';
+  hue += `to{fill:${SHAPES[0].color[c]}}`;
+  let dots = '';
+  for (let d = 0; d < DOTS; d++) {
+    let v = '';
+    poses.forEach((fr, i) => fr.forEach((p, f) => {
+      const k = id(i * 3 + f), q = p[d];
+      v += `--${k}:${q.x}px,${q.y}px;--${k.toUpperCase()}:${op(q.o)};`;
+    }));
+    dots += `<circle r="${(2.7 + rnd() * 1).toFixed(1)}" style="${v}animation-delay:${(rnd() * .28).toFixed(2)}s"/>`;
+  }
+  const alt = "ELLIOT, spelled in dots that turn into a floppy disk for DiskMind, a fridge for KC, a bell for Maitre, a padlock for Gigsy, a flask for Compact Lab and a chain of blocks for LovelaceLM.";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${alt}"><style>` +
+    `circle{transform:translate(var(--a));opacity:var(--A);animation:m ${T}s infinite both}.d{fill:${SHAPES[0].color[c]};animation:h ${T}s infinite}` +
+    `text{text-anchor:middle;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.n{font-size:46px;font-weight:700;letter-spacing:-1.2px;fill:${ink}}.t{font-size:25px;fill:${soft}}` +
+    `@keyframes m{${move}}@keyframes h{${hue}}${css}` +
+    `@media(prefers-reduced-motion:reduce){circle,.d,g{animation:none!important}}</style><g class="d">${dots}</g>${caps}</svg>\n`;
 }
 
-function buildSvg(themeName) {
-  const t = THEMES[themeName];
-  const cx = W / 2;
-  const title = titleTimeline(t);
-  const { css: timelineCss, lines: subtitleLines } = subtitleTimeline();
-  const titleCss = title.css;
-  const titleBody = title.body;
-
-  const defs = `<defs><style>
-text{font-kerning:normal}
-.rise{animation:rise .75s cubic-bezier(.16,1,.3,1) both}
-.tstep{opacity:0}
-.caret{animation:blink 1.1s step-end infinite}
-.sc{opacity:0}
-@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-${titleCss}${timelineCss}@media (prefers-reduced-motion: reduce){
-  .rise,.tstep,.sc,.caret{animation:none!important}
-  .tstep:not(.tfull),.sub-1,.sub-2{display:none}
-  .tfull,.sc{opacity:1!important}
-}
-</style></defs>`;
-
-  let body = '';
-
-  // Kicker with flanking hairlines
-  body += `<g class="rise" style="animation-delay:.04s">`;
-  body += `<line x1="168" y1="24" x2="300" y2="24" stroke="${t.line}" stroke-width="1"/>`;
-  body += `<line x1="560" y1="24" x2="692" y2="24" stroke="${t.line}" stroke-width="1"/>`;
-  body += text(KICKER, cx, 28, {
-    size: 10.5,
-    weight: 700,
-    family: MONO,
-    fill: t.accent,
-    spacing: 1.7,
-    anchor: 'middle',
-  });
-  body += `</g>`;
-
-  // Typing title
-  body += titleBody;
-
-  // Cycling subtitles (all three share one text colour so the group is easy to theme)
-  body += `<g fill="${t.muted}">${subtitleLines}</g>`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="hero-title hero-desc">
-<title id="hero-title">${esc(TITLE)}</title>
-<desc id="hero-desc">${esc(`${KICKER}. ${SUBTITLES.join(' ')}`)}</desc>
-${defs}
-${body}
-</svg>
-`;
-}
-
-mkdirSync(ASSETS, { recursive: true });
-for (const themeName of ['light', 'dark']) {
-  const file = join(ASSETS, `hero-${themeName}.svg`);
-  writeFileSync(file, buildSvg(themeName), 'utf8');
-  console.log(`wrote ${file}`);
+for (const [name, dark] of [['light', false], ['dark', true]]) {
+  const svg = build(dark);
+  writeFileSync(join(OUT, `hero-${name}.svg`), svg);
+  console.log(`hero-${name}.svg ${(svg.length / 1024).toFixed(0)} KB`);
 }
