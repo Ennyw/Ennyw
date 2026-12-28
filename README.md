@@ -29,9 +29,9 @@
 <!-- impact-card:start -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=bea6b08d91">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=bea6b08d91">
-    <img alt="A row of rooftops, one for each of the last 28 days, as tall as the day was busy. 469 contributions, busiest on 27 Dec with 75. 38 releases, the latest being DiskMind 1.7.2 on 26 Dec. 105 pull requests in a year and 593 automated tests." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=bea6b08d91" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=ea07037291">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=ea07037291">
+    <img alt="A row of rooftops, one for each of the last 28 days, as tall as the day was busy. 478 contributions, busiest on 27 Dec with 75. 38 releases, the latest being DiskMind 1.7.2 on 26 Dec. 106 pull requests in a year and 593 automated tests." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=ea07037291" width="860">
   </picture>
 </p>
 <!-- impact-card:end -->
