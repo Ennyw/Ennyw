@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-dark.svg?v=4">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=4">
-    <img alt="Elliot, spelled in dots that turn into a floppy disk for DiskMind, a fridge for KC, a bell for Maitre, a padlock for Gigsy, a flask for Compact Lab and a chain of blocks for LovelaceLM." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=4" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-dark.svg?v=5">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=5">
+    <img alt="Elliot, spelled in dots that turn into a horned, toothy monster for BloodRawr, a floppy disk for DiskMind, a fridge for KC, a bell for Maitre, a padlock for Gigsy, a flask for Compact Lab and a chain of blocks for LovelaceLM." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/hero-light.svg?v=5" width="860">
   </picture>
 </p>
 

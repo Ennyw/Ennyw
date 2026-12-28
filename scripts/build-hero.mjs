@@ -1,17 +1,18 @@
 // Builds the animated centrepiece of the profile README: a cloud of dots that spells ELLIOT, then turns
-// into one 3D object per project. Plain SVG and CSS, no scripts, so GitHub will play it.
+// into one 3D object per project, each doing its job: the monster chews, the padlock locks. Plain SVG and CSS, no scripts, so GitHub will play it.
 //
 //   node scripts/build-hero.mjs     writes assets/hero-light.svg and assets/hero-dark.svg
 //
 // Every shape is sampled into the same number of evenly spread points. Each dot carries its position and
-// brightness for every pose, and one shared set of keyframes walks all of them through the scenes.
+// brightness for every pose, and one shared set of keyframes walks all of them through the scenes. The last
+// ACCENT dots carry a second colour, for the parts that matter: teeth, labels, handles, liquid.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
-const DOTS = 1000, W = 860, H = 500, CX = 430, CY = 196;
-const SCENE = 3.8, MORPH = 1.15;                       // seconds per scene, and how much of it is the change
+const DOTS = 1100, ACCENT = 300, W = 860, H = 500, CX = 430, CY = 196;
+const SCENE = 3.6, MORPH = 1.1;                        // seconds per scene, and how much of it is the change
 const YAW = [-30, 0, 30], PITCH = 16;
 
 let seed = 7;
@@ -80,6 +81,38 @@ const ring = (x, y, rx, ry, t, d) => ({
   },
 });
 
+// A box with its corners rounded off by r. `hole` says which bits of the front to leave empty.
+const pebble = (w, h, d, r, hole = () => false) => ({
+  area: 2 * (w * h + w * d + h * d),
+  pick() {
+    for (;;) {
+      const q = box(0, 0, 0, w, h, d).pick().p, c = [w, h, d].map((m, i) => Math.max(-m / 2 + r, Math.min(m / 2 - r, q[i])));
+      const v = q.map((m, i) => m - c[i]), l = Math.hypot(...v), n = v.map(m => m / l), p = c.map((m, i) => m + n[i] * r);
+      if (!(n[2] > .3 && hole(p[0], p[1]))) return { p, n, b: .95 };
+    }
+  },
+});
+// A horn: a tube that bends inwards and thins to a point.
+const horn = (side, x, y, b) => ({
+  area: 5200,
+  pick() {
+    const t = 1 - Math.sqrt(1 - rnd() * .97), a = t * 1.15, R = 74, m = 21 * (1 - t * .85), k = rnd() * 2 * Math.PI;
+    const cx = x + 20 - R * (1 - Math.cos(a)) * .9 + 8 * Math.sin(a * 2), cy = y - R * Math.sin(a), nx = Math.cos(a) * Math.cos(k), ny = -Math.sin(a) * Math.cos(k) * .6;
+    return { p: [side * (cx + nx * m), cy + ny * m, m * Math.sin(k)], n: [side * nx, ny, Math.sin(k)], b };
+  },
+});
+// A sleepy eye: the lower part of a disc, with a gap for the pupil.
+const eye = (x, y, r, z, b) => ({
+  area: r * r * 5,
+  pick() {
+    for (;;) {
+      const u = (rnd() * 2 - 1) * r, v = (rnd() * 2 - 1) * r;
+      if (u * u + v * v < r * r && v > -r * .25 && u * u + (v - 1) ** 2 > (r * .42) ** 2) return { p: [x + u, y + v, z], n: [0, 0, 1], b };
+    }
+  },
+});
+const smooth = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t);
+
 // ---- the objects (y points down) ----------------------------------------------------------------------
 const word = () => {
   const h = 158, t = 33, d = 34, w = 92, gap = 27, y = 0, parts = [];
@@ -95,35 +128,55 @@ const word = () => {
 };
 const SHAPES = [
   { name: '', text: 'I build software and see it all the way through.', color: ['#c96442', '#e07a55'], make: word },
-  { name: 'DiskMind', text: 'Finds any file you can describe', color: ['#2f6fde', '#6ea8ff'], make: () => ({ parts: [
-    box(0, 0, 0, 244, 250, 20, .62), box(12, -82, 0, 130, 84, 27, 1.5), box(44, -82, 0, 26, 56, 31, .25), box(0, 62, 0, 184, 124, 25, 1.25)] }) },
-  { name: 'KC', text: 'Food-safety records that work with no signal', color: ['#0f8f7e', '#3fd0ba'], make: () => ({ parts: [
-    box(0, -84, 0, 156, 104, 124, .9), box(0, 58, 0, 156, 172, 124, .9), box(-56, -84, 70, 11, 58, 14, 2.6), box(-56, 24, 70, 11, 76, 14, 2.6)] }) },
-  { name: 'Maitre', text: 'Answers reviews, holds the risky ones for you', color: ['#b67a08', '#ffc24d'], make: () => ({ parts: [
-    lathe([[0, -92], [34, -89], [68, -77], [98, -55], [118, -25], [126, 12], [126, 32]]), lathe([[126, 44], [148, 48], [152, 62], [152, 74], [0, 74]], .85), lathe([[0, -128], [15, -126], [19, -116], [15, -106], [9, -104], [9, -92]], 1.8)] }) },
-  { name: 'Gigsy', text: 'Locks the reward before the work starts', color: ['#1f8a4c', '#58d68d'], make: () => ({ parts: [
-    box(0, 48, 0, 208, 158, 62, .8), arc(0, -30, 66, 15, Math.PI, 2 * Math.PI, 1.3), box(0, 34, 32, 34, 34, 8, 2.6), box(0, 66, 32, 15, 42, 8, 2.6)] }) },
-  { name: 'Compact Lab', text: 'Real compiler feedback for AI coding agents', color: ['#7a4fd6', '#b494ff'], make: () => ({ parts: [
-    lathe([[31, -132], [38, -132], [38, -120], [28, -118], [28, -50], [122, 92], [122, 106], [112, 116], [0, 116]], y => (y > 24 ? 1.45 : .55))] }) },
-  { name: 'LovelaceLM', text: 'A language model that lives on a blockchain', color: ['#1d4ed8', '#7aa2ff'], make: () => ({ parts: [
-    ...[-168, 0, 168].map(x => box(x, 0, 0, 112, 112, 112, .95)), box(-84, 0, 0, 58, 16, 16, 1.7), box(84, 0, 0, 58, 16, 16, 1.7)], yaw: [-26, 0, 26], pitch: 22 }) },
+  { name: 'BloodRawr', text: 'The archive manager you\u2019ll never pay for', color: ['#d0142c', '#ff3b52'], accent: ['#4a3a34', '#fff3dc'], make: () => {
+    const z = 66, mouth = (x, y) => Math.abs(x) < 96 && y > 4 && y < 88, eyes = (x, y) => Math.hypot(Math.abs(x) - 52, y + 40) < 34 && y > -52;
+    const tooth = (x, y, h) => ({ ...box(x, y, z - 4, 27, h, 8, 1.8), length: 0 });
+    const foot = x => { const p = pebble(54, 30, 70, 14); return { area: p.area, pick: () => { const q = p.pick(); q.p[0] += x; q.p[1] += 112; q.b = .8; return q; } }; };
+    return { parts: [pebble(240, 214, 132, 44, (x, y) => mouth(x, y) || eyes(x, y)), foot(-54), foot(54)],
+      accent: [horn(-1, 62, -90, 1.6), horn(1, 62, -90, 1.6), eye(-52, -40, 30, z, 1.8), eye(52, -40, 30, z, 1.8),
+        ...[-66, -22, 22, 66].map(x => tooth(x, 20, 30)), ...[-44, 0, 44].map(x => tooth(x, 73, 28))],
+      yaw: [-24, 0, 24], pitch: 8, down: 14, move: ([x, y, z], f) => [x, y - (f === 1 ? 27 : 0) * smooth((y - 34) / 24), z] };
+  } },
+  { name: 'DiskMind', text: 'Finds any file you can describe', color: ['#2f6fde', '#6ea8ff'], accent: ['#123a86', '#e4eeff'], make: () => ({ parts: [
+    box(0, 0, 0, 244, 250, 20, .62), Object.assign(box(12, -82, 0, 130, 84, 27, 1.5), { tag: 'slide' }), Object.assign(box(44, -82, 0, 26, 56, 31, .25), { tag: 'slide' })],
+    accent: [box(0, 62, 0, 184, 124, 25, 1.25)], move: ([x, y, z], f, tag) => [tag ? x - [0, 44, 0][f] : x, y, z] }) },
+  { name: 'KC', text: 'Food-safety records that work with no signal', color: ['#0f8f7e', '#3fd0ba'], accent: ['#07584d', '#d6fff7'], make: () => {
+    const top = box(0, -84, 0, 156, 104, 124, .9), low = box(0, 58, 0, 156, 172, 124, .9), edge = q => ({ area: q.length * 9, pick: q.edge });
+    return { parts: [top, low], edges: 0, accent: [box(-56, -84, 70, 11, 58, 14, 2.6), box(-56, 24, 70, 11, 76, 14, 2.6), edge(top), edge(low)] };
+  } },
+  { name: 'Maitre', text: 'Answers reviews, holds the risky ones for you', color: ['#b67a08', '#ffc24d'], accent: ['#6e4700', '#fff1cf'], make: () => ({ parts: [
+    lathe([[0, -92], [34, -89], [68, -77], [98, -55], [118, -25], [126, 12], [126, 32]])], accent: [
+    lathe([[126, 44], [148, 48], [152, 62], [152, 74], [0, 74]], .85), Object.assign(lathe([[0, -128], [15, -126], [19, -116], [15, -106], [9, -104], [9, -92]], 1.8), { tag: 'button', area: 22000 })],
+    move: ([x, y, z], f, tag) => [x, tag && f === 1 ? y + 13 : y, z] }) },
+  { name: 'Gigsy', text: 'Locks the reward before the work starts', color: ['#1f8a4c', '#58d68d'], accent: ['#0c4f29', '#e0ffec'], make: () => ({ parts: [box(0, 48, 0, 208, 158, 62, .8)], accent: [
+    Object.assign(arc(0, -30, 66, 15, Math.PI, 2 * Math.PI, 1.3), { tag: 'shackle' }), box(0, 34, 32, 34, 34, 8, 2.6), box(0, 66, 32, 15, 42, 8, 2.6)],
+    // open when it arrives, shut by the time it faces you
+    down: 8, move: ([x, y, z], f, tag) => [x, tag && f === 0 ? y - 34 : y, z] }) },
+  { name: 'Compact Lab', text: 'Real compiler feedback for AI coding agents', color: ['#7a4fd6', '#b494ff'], accent: ['#4a1fae', '#efe6ff'], make: () => ({ parts: [
+    lathe([[31, -132], [38, -132], [38, -120], [28, -118], [28, -50], [122, 92], [122, 106], [112, 116], [0, 116]], .75)],
+    accent: [lathe([[77, 24], [122, 92], [122, 106], [112, 116], [0, 116]], 1.5), ...[[-26, 4, 11], [20, -26, 9], [2, -76, 8]].map(([x, y, r]) =>
+      Object.assign(lathe([[0, y - r], [r * .8, y - r * .6], [r, y], [r * .8, y + r * .6], [0, y + r]], 2.4), { tag: 'bubble', at: x, area: 9000 }))],
+    move: ([x, y, z], f, tag, at) => tag ? [x + at, y - f * 26 + 20, z] : [x, y, z] }) },
+  { name: 'LovelaceLM', text: 'A language model that lives on a blockchain', color: ['#1d4ed8', '#7aa2ff'], accent: ['#0b2a86', '#e2ebff'], make: () => ({ parts: [-1, 1].map(k => Object.assign(box(k * 168, 0, 0, 112, 112, 112, .95), { tag: 'end', at: k })),
+    accent: [box(0, 0, 0, 112, 112, 112, .95), box(-84, 0, 0, 58, 16, 16, 1.7), box(84, 0, 0, 58, 16, 16, 1.7)],
+    yaw: [-26, 0, 26], pitch: 22, move: ([x, y, z], f, tag, k) => [tag && !f ? x + k * 34 : x, y, z] }) },
 ];
 
 // Evenly spread points: of a few random candidates, keep the one furthest from those already placed.
 // Sides that never face the viewer are skipped, so every dot counts.
-function sample({ parts, shift = 0, edges = EDGES }, yaw, pitch) {
+function sample({ parts, shift = 0, edges = EDGES }, yaw, pitch, count) {
   const total = parts.reduce((s, p) => s + p.area, 0), pts = [];
   const ridged = parts.filter(p => p.edge), ridge = ridged.reduce((s, p) => s + p.length, 0);
   const seen = q => yaw.filter(y => pose(q, y, pitch).front).length >= 2;
   const draw = edge => {
     let list = edge ? ridged : parts, f = rnd() * (edge ? ridge : total), part = list[0];
     for (part of list) if ((f -= edge ? part.length : part.area) < 0) break;
-    return edge ? part.edge() : part.pick();
+    return Object.assign(edge ? part.edge() : part.pick(), { tag: part.tag, at: part.at });
   };
-  while (pts.length < DOTS) {
+  while (pts.length < count) {
     let best = null, far = -1;
     for (let c = 0; c < 14; c++) {
-      const q = draw(ridge && pts.length < DOTS * edges);
+      const q = draw(ridge && pts.length < count * edges);
       if (!seen(q)) continue;
       let near = 1e9;
       for (const o of pts) near = Math.min(near, (o.p[0] - q.p[0]) ** 2 + (o.p[1] - q.p[1]) ** 2 + (o.p[2] - q.p[2]) ** 2);
@@ -136,38 +189,47 @@ function sample({ parts, shift = 0, edges = EDGES }, yaw, pitch) {
 }
 
 const LIGHT = [-.42, -.58, .7];
-function pose(q, yaw, pitch) {
+function pose(q, yaw, pitch, p = q.p, down = 0) {
   const turn = ([x, y, z]) => {
     const a = yaw * Math.PI / 180, b = pitch * Math.PI / 180;
     const X = x * Math.cos(a) + z * Math.sin(a), Z = -x * Math.sin(a) + z * Math.cos(a);
     return [X, y * Math.cos(b) + Z * Math.sin(b), -y * Math.sin(b) + Z * Math.cos(b)];
   };
-  const [x, y, z] = turn(q.p), n = turn(q.n), s = 1000 / (1000 - z);
+  const [x, y, z] = turn(p), n = turn(q.n), s = 1000 / (1000 - z);
   const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
   const o = n[2] < 0 ? .04 : Math.min(1, (.4 + .85 * lit) * q.b * Math.min(1, .45 + n[2] * 3));
-  return { x: Math.round(CX + x * s), y: Math.round(CY + y * s), o, front: n[2] > .02 };
+  return { x: Math.round(CX + x * s), y: Math.round(CY + down + y * s), o, front: n[2] > .02 };
+}
+
+function shuffle(a) {
+  for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
+  return a;
+}
+// Dots keep roughly their place round the centre from one shape to the next, so the cloud folds rather than scrambles.
+function fold(pts) {
+  if (pts.folded) return pts;
+  pts.sort((a, b) => (a.p[0] + a.p[1] * .35) - (b.p[0] + b.p[1] * .35));
+  for (let i = 0; i + 24 <= pts.length; i += 24) pts.splice(i, 24, ...shuffle(pts.slice(i, i + 24)));
+  pts.folded = true;
+  return pts;
 }
 
 const poses = [];                                      // [scene][frame][dot]
 for (const s of SHAPES) {
-  const m = s.make(), yaw = m.yaw || YAW, pitch = m.pitch ?? PITCH, pts = sample(m, yaw, pitch);
-  // Dots keep roughly their place round the centre from one shape to the next, so the cloud folds rather than scrambles.
-  pts.sort((a, b) => (a.p[0] + a.p[1] * .35) - (b.p[0] + b.p[1] * .35));
-  for (let i = 0; i + 24 <= pts.length; i += 24) {
-    const part = pts.slice(i, i + 24);
-    for (let k = part.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [part[k], part[j]] = [part[j], part[k]]; }
-    pts.splice(i, 24, ...part);
-  }
-  poses.push(yaw.map(y => pts.map(q => pose(q, y, pitch))));
+  const m = s.make(), yaw = m.yaw || YAW, pitch = m.pitch ?? PITCH, move = m.move || (p => p);
+  // Without parts of its own to pick out, a shape lends the accent dots a fair share of everything.
+  let all = m.accent ? [sample(m, yaw, pitch, DOTS - ACCENT), sample({ ...m, parts: m.accent, edges: .2 }, yaw, pitch, ACCENT)] : [sample(m, yaw, pitch, DOTS)];
+  if (all.length < 2) { shuffle(all[0]); all = [all[0].slice(ACCENT), all[0].slice(0, ACCENT)]; }
+  poses.push(yaw.map((y, f) => all.flatMap(fold).map(q => pose(q, y, pitch, move(q.p, f, q.tag, q.at), m.down))));
 }
 
-const N = SHAPES.length, T = N * SCENE, pc = s => +(s / T * 100).toFixed(2) + '%';
+const N = SHAPES.length, T = +(N * SCENE).toFixed(2), pc = s => +(s / T * 100).toFixed(2) + '%';
 const id = k => 'abcdefghijklmnopqrstuvwxyz'[k];
 const op = o => (o >= .995 ? '1' : o.toFixed(2).slice(1));
 
 function build(dark) {
   const ink = dark ? '#f2efe9' : '#1a1918', soft = dark ? '#a39e95' : '#6b665e', c = dark ? 1 : 0;
-  let move = '', hue = '', caps = '', css = '';
+  let move = '', hue = '', hue2 = '', caps = '', css = '';
   SHAPES.forEach((s, i) => {
     const t0 = i * SCENE, hold = SCENE - MORPH;
     for (let f = 0; f < 3; f++) {
@@ -176,6 +238,7 @@ function build(dark) {
       move += `${pc(t0 + hold * f / 2)}{transform:translate(var(--${k}));opacity:var(--${k.toUpperCase()});animation-timing-function:${f === 2 ? 'cubic-bezier(.7,0,.2,1)' : 'linear'}}`;
     }
     hue += `${pc(t0)},${pc(t0 + hold)}{fill:${s.color[c]}}`;
+    hue2 += `${pc(t0)},${pc(t0 + hold)}{fill:${(s.accent || s.color)[c]}}`;
     const a = i ? t0 - .3 : 0, b = t0 + hold;
     css += `@keyframes c${i}{${i ? `0%,${pc(a)}{opacity:0;transform:translateY(10px)}${pc(t0 + .15)},${pc(b - .1)}{opacity:1;transform:none}${pc(b + .25)},to{opacity:0;transform:translateY(-10px)}`
       : `0%,${pc(b - .1)}{opacity:1;transform:none}${pc(b + .25)},${pc(T - .4)}{opacity:0}to{opacity:1}`}}.c${i}{animation:c${i} ${T}s infinite${i ? ';opacity:0' : ''}}`;
@@ -185,8 +248,10 @@ function build(dark) {
   });
   move += 'to{transform:translate(var(--a));opacity:var(--A)}';
   hue += `to{fill:${SHAPES[0].color[c]}}`;
+  hue2 += `to{fill:${SHAPES[0].color[c]}}`;
   let dots = '';
   for (let d = 0; d < DOTS; d++) {
+    if (d === DOTS - ACCENT) dots += '</g><g class="d e">';
     let v = '';
     poses.forEach((fr, i) => fr.forEach((p, f) => {
       const k = id(i * 3 + f), q = p[d];
@@ -194,11 +259,11 @@ function build(dark) {
     }));
     dots += `<circle r="${(2.7 + rnd() * 1).toFixed(1)}" style="${v}animation-delay:${(rnd() * .28).toFixed(2)}s"/>`;
   }
-  const alt = "ELLIOT, spelled in dots that turn into a floppy disk for DiskMind, a fridge for KC, a bell for Maitre, a padlock for Gigsy, a flask for Compact Lab and a chain of blocks for LovelaceLM.";
+  const alt = "ELLIOT, spelled in dots that turn into a horned, toothy monster for BloodRawr, a floppy disk for DiskMind, a fridge for KC, a bell for Maitre, a padlock for Gigsy, a flask for Compact Lab and a chain of blocks for LovelaceLM.";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${alt}"><style>` +
-    `circle{transform:translate(var(--a));opacity:var(--A);animation:m ${T}s infinite both}.d{fill:${SHAPES[0].color[c]};animation:h ${T}s infinite}` +
+    `circle{transform:translate(var(--a));opacity:var(--A);animation:m ${T}s infinite both}.d{fill:${SHAPES[0].color[c]};animation:h ${T}s infinite}.e{animation-name:j}` +
     `text{text-anchor:middle;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.n{font-size:46px;font-weight:700;letter-spacing:-1.2px;fill:${ink}}.t{font-size:25px;fill:${soft}}` +
-    `@keyframes m{${move}}@keyframes h{${hue}}${css}` +
+    `@keyframes m{${move}}@keyframes h{${hue}}@keyframes j{${hue2}}${css}` +
     `@media(prefers-reduced-motion:reduce){circle,.d,g{animation:none!important}}</style><g class="d">${dots}</g>${caps}</svg>\n`;
 }
 
