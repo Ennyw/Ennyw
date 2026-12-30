@@ -18,7 +18,7 @@
 
 | Project | Try it |
 |---|---|
-| **[BloodRawr](https://github.com/Ennyw/bloodrawr)** opens RAR, 7z, ZIP and TAR in one 1.4 MB file, written in Blood. You can never pay for it | [Download](https://github.com/Ennyw/bloodrawr/raw/main/download/BloodRawr.zip) · [Film](https://cdn.jsdelivr.net/gh/Ennyw/bloodrawr@main/docs/BloodRawr-launch.mp4) |
+| **[BloodRawr](https://github.com/Ennyw/bloodrawr)** opens RAR, 7z, ZIP, TAR and ISO in one 1.6 MB file, written in Blood. You can never pay for it | [Download](https://github.com/Ennyw/bloodrawr/raw/main/download/BloodRawr.zip) · [Film](https://cdn.jsdelivr.net/gh/Ennyw/bloodrawr@main/docs/BloodRawr-launch.mp4) |
 | **[DiskMind](https://github.com/Ennyw/diskmind)** finds and tidies files with AI that stays on your PC | [Download](https://github.com/Ennyw/diskmind/releases/latest) · [Film](https://cdn.jsdelivr.net/gh/Ennyw/diskmind@main/docs/DiskMind-launch.mp4) |
 | **[KC](https://github.com/Ennyw/kc-kitchen-check)** keeps a kitchen's food-safety records, even offline | [Live demo](https://ennyw.github.io/kc-kitchen-check/?demo) |
 | **[Maitre](https://github.com/Ennyw/maitre)** drafts review replies and holds the risky ones for a person | [Download](https://github.com/Ennyw/maitre/releases/latest) |
