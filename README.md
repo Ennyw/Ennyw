@@ -29,9 +29,9 @@
 <!-- impact-card:start -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=6c1b141aa3">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=6c1b141aa3">
-    <img alt="A row of rooftops, one for each of the last 28 days, as tall as the day was busy. 549 contributions, busiest on 27 Dec with 75. 24 releases, the latest being Compact Lab 1.1.0 on 1 Jan. 148 pull requests in a year and 593 automated tests." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=6c1b141aa3" width="860">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-dark.svg?v=e996e12cae">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=e996e12cae">
+    <img alt="A row of rooftops, one for each of the last 28 days, as tall as the day was busy. 565 contributions, busiest on 27 Dec with 75. 24 releases, the latest being Compact Lab 1.1.0 on 1 Jan. 149 pull requests in a year and 593 automated tests." src="https://raw.githubusercontent.com/Ennyw/Ennyw/main/assets/impact-light.svg?v=e996e12cae" width="860">
   </picture>
 </p>
 <!-- impact-card:end -->
